@@ -7,7 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { getProjectBySlug, listPublishedProjects } from "@/lib/content";
 import { parseVideoUrl } from "@/lib/media";
 import { categoryMetaLabel, resolveCategory } from "@/lib/project-taxonomy";
-import { isPublicUrl } from "@/lib/url";
+import { isProjectLink, projectStoreLabel } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +55,9 @@ export default async function ProjectDetailPage({
   const features = (project.features as string[] | null) || [];
   const highlights = (project.highlights as string[] | null) || [];
   const video = parseVideoUrl(project.videoUrl);
+  const liveLink = isProjectLink(project.liveLink) ? project.liveLink : null;
+  const storeLink = isProjectLink(project.playStoreLink) ? project.playStoreLink : null;
+  const githubLink = isProjectLink(project.githubLink, "githubLink") ? project.githubLink : null;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -77,18 +80,18 @@ export default async function ProjectDetailPage({
             <h1>{project.title}</h1>
             {project.description ? <p className="case-summary">{project.description}</p> : null}
             <div className="case-actions">
-              {isPublicUrl(project.liveLink) ? (
-                <a className="btn" href={project.liveLink} target="_blank" rel="noopener noreferrer">
+              {liveLink ? (
+                <a className="btn" href={liveLink} target="_blank" rel="noopener noreferrer">
                   Live demo
                 </a>
               ) : null}
-              {isPublicUrl(project.playStoreLink) ? (
-                <a className="btn btn-secondary" href={project.playStoreLink} target="_blank" rel="noopener noreferrer">
-                  Play Store
+              {storeLink ? (
+                <a className="btn btn-secondary" href={storeLink} target="_blank" rel="noopener noreferrer">
+                  {projectStoreLabel(storeLink)}
                 </a>
               ) : null}
-              {isPublicUrl(project.githubLink) ? (
-                <a className="btn btn-secondary" href={project.githubLink} target="_blank" rel="noopener noreferrer">
+              {githubLink ? (
+                <a className="btn btn-secondary" href={githubLink} target="_blank" rel="noopener noreferrer">
                   Source
                 </a>
               ) : null}
@@ -244,26 +247,23 @@ export default async function ProjectDetailPage({
               </Reveal>
             ) : null}
 
-            {isPublicUrl(project.liveLink) ||
-            isPublicUrl(project.playStoreLink) ||
-            isPublicUrl(project.githubLink) ||
-            video ? (
+            {liveLink || storeLink || githubLink || video ? (
               <Reveal delay={0.08}>
                 <div className="case-meta-card">
                   <h3>Links</h3>
                   <div className="case-aside-links">
-                    {isPublicUrl(project.liveLink) ? (
-                      <a href={project.liveLink} target="_blank" rel="noopener noreferrer">
+                    {liveLink ? (
+                      <a href={liveLink} target="_blank" rel="noopener noreferrer">
                         Live demo
                       </a>
                     ) : null}
-                    {isPublicUrl(project.playStoreLink) ? (
-                      <a href={project.playStoreLink} target="_blank" rel="noopener noreferrer">
-                        Play Store
+                    {storeLink ? (
+                      <a href={storeLink} target="_blank" rel="noopener noreferrer">
+                        {projectStoreLabel(storeLink)}
                       </a>
                     ) : null}
-                    {isPublicUrl(project.githubLink) ? (
-                      <a href={project.githubLink} target="_blank" rel="noopener noreferrer">
+                    {githubLink ? (
+                      <a href={githubLink} target="_blank" rel="noopener noreferrer">
                         GitHub
                       </a>
                     ) : null}

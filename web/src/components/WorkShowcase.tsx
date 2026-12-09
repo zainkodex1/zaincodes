@@ -12,7 +12,7 @@ import {
   resolveCategory,
   shortTypeLabel,
 } from "@/lib/project-taxonomy";
-import { isPublicUrl } from "@/lib/url";
+import { isProjectLink, projectStoreLabel } from "@/lib/url";
 
 export type WorkItem = {
   slug: string;
@@ -94,18 +94,18 @@ export function ProjectCard({
             View case study <span aria-hidden>→</span>
           </Link>
           <div className="pg-ext" onClick={(e) => e.stopPropagation()}>
-            {isPublicUrl(p.liveLink) ? (
-              <a href={p.liveLink!} target="_blank" rel="noopener noreferrer">
+            {isProjectLink(p.liveLink) ? (
+              <a href={p.liveLink} target="_blank" rel="noopener noreferrer">
                 Live
               </a>
             ) : null}
-            {isPublicUrl(p.playStoreLink) ? (
-              <a href={p.playStoreLink!} target="_blank" rel="noopener noreferrer">
-                Play Store
+            {isProjectLink(p.playStoreLink) ? (
+              <a href={p.playStoreLink} target="_blank" rel="noopener noreferrer">
+                {projectStoreLabel(p.playStoreLink)}
               </a>
             ) : null}
-            {isPublicUrl(p.githubLink) ? (
-              <a href={p.githubLink!} target="_blank" rel="noopener noreferrer">
+            {isProjectLink(p.githubLink, "githubLink") ? (
+              <a href={p.githubLink} target="_blank" rel="noopener noreferrer">
                 GitHub
               </a>
             ) : null}

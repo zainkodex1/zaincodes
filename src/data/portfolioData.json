@@ -232,9 +232,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "https://play.google.com/store",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "https://play.google.com/store"
+      "playStoreLink": "https://play.google.com/store/apps/details?id=com.dev.skanscampus",
+      "githubLink": "",
+      "liveLink": ""
     },
     {
       "id": 2,
@@ -269,9 +269,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "https://play.google.com/store",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "https://play.google.com/store"
+      "playStoreLink": "",
+      "githubLink": "",
+      "liveLink": ""
     },
     {
       "id": 3,
@@ -306,9 +306,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "#",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "#"
+      "playStoreLink": "",
+      "githubLink": "",
+      "liveLink": ""
     },
     {
       "id": 4,
@@ -344,9 +344,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "#",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "#"
+      "playStoreLink": "",
+      "githubLink": "",
+      "liveLink": ""
     },
     {
       "id": 5,
@@ -381,9 +381,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "#",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "#"
+      "playStoreLink": "https://apps.apple.com/us/app/babysos-childcare-on-demand/id6785345774",
+      "githubLink": "",
+      "liveLink": "https://babysosapp.com"
     },
     {
       "id": 6,
@@ -418,9 +418,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "#",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "#"
+      "playStoreLink": "",
+      "githubLink": "",
+      "liveLink": ""
     },
     {
       "id": 7,
@@ -457,9 +457,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "#",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "https://foxtinn.com"
+      "playStoreLink": "https://play.google.com/store/apps/details?id=com.foxtcon.foxtinn",
+      "githubLink": "",
+      "liveLink": "https://www.foxtinn.com"
     },
     {
       "id": 8,
@@ -493,9 +493,9 @@
       "screenshots": [
         "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=800&h=600&fit=crop"
       ],
-      "playStoreLink": "#",
-      "githubLink": "https://github.com/zainsaeed111",
-      "liveLink": "#"
+      "playStoreLink": "",
+      "githubLink": "",
+      "liveLink": ""
     }
   ],
   "resumeLink": "\"\"",
