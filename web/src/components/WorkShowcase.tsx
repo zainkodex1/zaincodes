@@ -122,7 +122,7 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
                   <ProjectLinks project={project} />
                 </div>
                 <div className="work-index-preview">
-                  <ProjectCover {...project} numeral={index + 1} size={index === 0 ? "md" : "sm"} />
+                  <ProjectCover {...project} size="md" />
                 </div>
               </Reveal>
             </li>

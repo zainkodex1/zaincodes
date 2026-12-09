@@ -40,7 +40,7 @@
 .blueprint-tone-3 { --cover-paper: #ece3d4; }
 html[data-theme="dark"] .project-cover, .home-work .project-cover {
   --cover-paper: #2a261f;
-  --cover-ink: #f6f1ea;
+  --cover-ink: var(--paper);
   --cover-line: #8b7e67;
 }
 html[data-theme="dark"] .blueprint-tone-1, .home-work .blueprint-tone-1 { --cover-paper: #302a23; }
