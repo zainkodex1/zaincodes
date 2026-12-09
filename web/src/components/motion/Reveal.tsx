@@ -1,32 +1,40 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 12,
+  y = 14,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   y?: number;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setEntered(true);
+      observer.disconnect();
+    }, { threshold: 0.12 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <motion.div
+    <div
+      ref={ref}
       className={className}
-      data-reveal=""
-      initial={{ opacity: 0.8, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.32, delay: Math.min(delay, 0.18), ease: [0.22, 1, 0.36, 1] }}
+      data-reveal={entered ? "entered" : ""}
+      style={{ "--reveal-delay": `${Math.min(delay, 0.24) * 1000}ms`, "--reveal-distance": `${y}px` } as CSSProperties}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

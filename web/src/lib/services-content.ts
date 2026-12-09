@@ -21,7 +21,7 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "web-development",
     title: "Web Development",
-    summary: "Custom websites and web applications with maintainable architecture and clear UX.",
+    summary: "React and Next.js websites and web apps with maintainable architecture and clear UX - built by a developer who also ships the mobile apps they connect to.",
     intent: "Teams searching for web development partners who ship production-ready interfaces.",
     body: [
       "ZainCodes designs and builds web products that feel intentional: information hierarchy, performance budgets, and code that a team can extend.",
@@ -42,7 +42,7 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "full-stack-development",
     title: "Full Stack Development",
-    summary: "End-to-end systems: APIs, data, auth, and interfaces that operate as one product.",
+    summary: "End-to-end systems: APIs, data, auth, and interfaces that operate as one product - from Next.js front ends to the mobile apps that consume the same backend.",
     intent: "Buyers looking for full stack development spanning backend services and polished clients.",
     body: [
       "Full-stack work at ZainCodes means coherent contracts between UI and API, reliable authentication, and data models that match real workflows.",
@@ -63,7 +63,7 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "mobile-app-development",
     title: "Mobile App Development",
-    summary: "Android and Flutter applications from architecture through release readiness.",
+    summary: "Android and Flutter applications from architecture through release readiness, built by a developer with apps live on Google Play and the App Store.",
     intent: "Organizations seeking mobile app development with store-aware delivery.",
     body: [
       "Mobile products need offline thinking, battery-aware networking, and UI that holds up on real devices — not just emulators.",
@@ -84,7 +84,7 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "custom-software-development",
     title: "Custom Software Development",
-    summary: "Tailored software shaped around your workflows, integrations, and operational constraints.",
+    summary: "Tailored software shaped around your workflows, integrations, and operational constraints - internal tools, workflow systems, and productized services.",
     intent: "Teams seeking custom software development beyond off-the-shelf tools.",
     body: [
       "Custom software at ZainCodes starts from real processes: the data that matters, the roles involved, and the integrations that already exist.",
@@ -126,7 +126,7 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "flutter-development",
     title: "Flutter Development",
-    summary: "Cross-platform Flutter apps with careful state management and native-quality UI.",
+    summary: "Cross-platform Flutter apps with careful state management and native-quality UI - one codebase for Android, iOS, and the web where it fits.",
     intent: "Searchers specifically evaluating Flutter development partners.",
     body: [
       "Flutter work focuses on consistent UI across Android and iOS, predictable state (GetX/Provider patterns as fit), and maintainable module boundaries.",
@@ -143,7 +143,7 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "android-development",
     title: "Android Development",
-    summary: "Native Android engineering with Kotlin/Java, Jetpack, and production resilience.",
+    summary: "Native Android engineering with Kotlin/Java, Jetpack, and production resilience - from Play Store apps with 10,000+ installs to secure FinTech flows.",
     intent: "Teams searching specifically for Android development expertise.",
     body: [
       "Native Android remains the right choice for deep platform features, performance-sensitive flows, and long-lived codebases.",

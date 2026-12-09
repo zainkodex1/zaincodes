@@ -1,12 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BlogAdminPanel } from "@/components/admin/BlogAdminPanel";
 import { BlogSetupPanel } from "@/components/admin/BlogSetupPanel";
 import { BlogTrafficPanel } from "@/components/admin/BlogTrafficPanel";
 import { ProjectBanner } from "@/components/ProjectBanner";
 import { adminFetch } from "@/lib/admin-client";
+import type { projects as projectRows, services as serviceRows } from "@/db/schema";
+import type { getHomeContent } from "@/lib/content";
+import type { ProjectTypeRecord } from "@/lib/project-taxonomy";
+
+type AdminContent = Awaited<ReturnType<typeof getHomeContent>>;
+type ProjectRow = typeof projectRows.$inferSelect;
+type AdminProject = Pick<ProjectRow, "title" | "slug" | "category"> & Partial<ProjectRow> & {
+  typeSlugs?: string[];
+  screenshots?: Array<string | { url: string }>;
+};
+type EditorProject = AdminProject & {
+  categorySelect: string;
+  categoryCustomDraft: string;
+  shotUrls: string[];
+  shotUrlDraft: string;
+  showListingPreview: boolean;
+};
 import {
   CATEGORY_PRESETS,
   canonicalizeTypeSlug,
@@ -34,12 +52,11 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("hero");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [content, setContent] = useState<any>(null);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [projectTypes, setProjectTypes] = useState<any[]>([]);
-  const [services, setServices] = useState<any[]>([]);
-  const [posts, setPosts] = useState<any[]>([]);
-  const [editingProject, setEditingProject] = useState<any | null>(null);
+  const [content, setContent] = useState<AdminContent | null>(null);
+  const [projects, setProjects] = useState<Array<AdminProject & { id: number }>>([]);
+  const [projectTypes, setProjectTypes] = useState<ProjectTypeRecord[]>([]);
+  const [services, setServices] = useState<Array<typeof serviceRows.$inferSelect>>([]);
+  const [editingProject, setEditingProject] = useState<EditorProject | null>(null);
   const projectFormRef = useRef<HTMLFormElement | null>(null);
   const [socialDraft, setSocialDraft] = useState<Array<{ name: string; url: string }>>([]);
 
@@ -68,8 +85,6 @@ export default function AdminPage() {
       if (pt.res.ok) setProjectTypes(pt.data.types || []);
       const s = await adminFetch("/api/admin/services");
       if (s.res.ok) setServices(s.data.services || []);
-      const b = await adminFetch("/api/admin/blog");
-      if (b.res.ok) setPosts(b.data.posts || []);
     } catch (err) {
       console.error("admin refresh failed", err);
       setNotice(err instanceof Error ? err.message : "Admin refresh failed");
@@ -168,19 +183,19 @@ export default function AdminPage() {
     if (res.ok) setContent(data.content);
   }
 
-  function emptyToNull(v: FormDataEntryValue | null) {
+  function emptyToNull(v: FormDataEntryValue | null | undefined) {
     const s = String(v ?? "").trim();
     return s ? s : null;
   }
 
-  function normalizeShotUrls(project: any): string[] {
+  function normalizeShotUrls(project: AdminProject): string[] {
     return (project?.screenshots || [])
-      .map((s: any) => (typeof s === "string" ? s : s?.url || ""))
+      .map((shot) => (typeof shot === "string" ? shot : shot?.url || ""))
       .map((u: string) => u.trim())
       .filter(Boolean);
   }
 
-  function openProjectEditor(project: any) {
+  function openProjectEditor(project: AdminProject) {
     const shotUrls = normalizeShotUrls(project);
     const order = Array.isArray(project.showcaseImageOrder) ? project.showcaseImageOrder.filter(Boolean) : [];
     const typeSlugs = Array.isArray(project.typeSlugs) && project.typeSlugs.length
@@ -196,7 +211,7 @@ export default function AdminPage() {
       category: primary,
       categorySelect: preset ? primary : "__custom",
       categoryCustomDraft: preset ? "" : primary,
-      categoryIcon: project.categoryIcon || (preset ? CATEGORY_PRESETS.find((p) => p.id === primary)?.icon : "spark"),
+      categoryIcon: project.categoryIcon || CATEGORY_PRESETS.find((p) => p.id === primary)?.icon || "spark",
       coverUrl: project.coverUrl || "",
       thumbnailUrl: project.thumbnailUrl || "",
       videoUrl: project.videoUrl || "",
@@ -466,6 +481,7 @@ export default function AdminPage() {
   if (!authed) {
     return (
       <main className="page" style={{ maxWidth: 480, margin: "4rem auto", padding: "0 1rem" }}>
+        <BrandLogo asLink={false} size="sm" />
         <h1>Admin login</h1>
         <p style={{ margin: "0.75rem 0 1.25rem" }}>Server session + CSRF. No GitHub tokens.</p>
         <form className="form-grid" onSubmit={login}>
@@ -503,16 +519,17 @@ export default function AdminPage() {
     );
   }
 
-  const hero = content?.hero || {};
-  const about = content?.about || {};
-  const contact = content?.contact || {};
-  const settings = content?.settings || {};
+  const hero: Partial<NonNullable<AdminContent["hero"]>> = content?.hero || {};
+  const about: Partial<NonNullable<AdminContent["about"]>> = content?.about || {};
+  const contact: Partial<NonNullable<AdminContent["contact"]>> = content?.contact || {};
+  const settings: Partial<NonNullable<AdminContent["settings"]>> = content?.settings || {};
+  const editingProjectId = editingProject?.id;
 
   return (
     <div className="admin-shell">
       <aside className="admin-side">
         <div className="brand" style={{ marginBottom: "1rem" }}>
-          Zain<span>Codes</span> CMS
+          <BrandLogo asLink={false} size="sm" /><span className="sr-only">CMS</span>
         </div>
         {(
           [
@@ -706,8 +723,6 @@ export default function AdminPage() {
                     workContext: "unassigned",
                     needsGroupReview: 1,
                     typeSlugs: ["web-development"],
-                    categorySelect: "web-development",
-                    categoryCustomDraft: "",
                     categoryIcon: "web",
                     status: "draft",
                     sortOrder: 0,
@@ -1187,12 +1202,12 @@ export default function AdminPage() {
                   <button className="btn btn-secondary" type="button" onClick={() => setEditingProject(null)}>
                     Cancel
                   </button>
-                  {editingProject.id ? (
+                  {editingProjectId ? (
                     <button
                       className="btn btn-danger"
                       type="button"
                       disabled={busy}
-                      onClick={() => deleteProject({ id: editingProject.id, title: editingProject.title || "project" })}
+                      onClick={() => deleteProject({ id: editingProjectId, title: editingProject.title || "project" })}
                     >
                       Delete
                     </button>

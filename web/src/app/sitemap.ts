@@ -4,12 +4,13 @@ import { ensureSchema, getDb } from "@/db/client";
 import { blogCategories, blogPosts, projects } from "@/db/schema";
 import { SERVICE_PAGES } from "@/lib/services-content";
 import { promoteDueScheduledPosts } from "@/lib/blog/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
-  const staticRoutes = ["", "/projects", "/blog", "/blog/rss.xml"].map((path) => ({
+  const base = SITE_URL;
+  const staticRoutes = ["", "/projects", "/services", "/about", "/contact", "/blog", "/blog/rss.xml"].map((path) => ({
     url: `${base}${path || "/"}`,
     lastModified: new Date(),
   }));

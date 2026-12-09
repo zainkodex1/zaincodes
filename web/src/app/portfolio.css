@@ -219,14 +219,15 @@ a.contact-direct-link:hover strong, .contact-social-btn:hover { color: var(--acc
 .home-work {
   color-scheme: dark;
   --bg: var(--ink);
-  --bg-elevated: #1b1a19;
-  --bg-soft: #24201e;
-  --fg: var(--paper);
-  --muted: #cec2b7;
+  --bg-elevated: var(--neutral-9);
+  --bg-soft: var(--neutral-7);
+  --fg: var(--night-text);
+  --muted: var(--night-muted);
+  --accent: var(--signal-6);
   --accent-ink: var(--accent);
   --numeral-color: var(--accent);
-  --border: #413732;
-  --border-strong: #938175;
+  --border: var(--night-line);
+  --border-strong: var(--night-faint);
   --focus-outline: var(--accent);
   padding-block: clamp(3rem, 6vw, 6rem) var(--space-5);
   background: var(--bg);
