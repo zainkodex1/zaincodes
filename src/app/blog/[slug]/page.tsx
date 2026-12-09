@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OG_COVER, SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -32,7 +33,7 @@ export async function generateMetadata({
       title,
       description,
       type: "article",
-      images: post.ogImageUrl || post.featuredImageUrl ? [post.ogImageUrl || post.featuredImageUrl!] : undefined,
+      images: [post.ogImageUrl || post.featuredImageUrl || OG_COVER.url],
     },
   };
 }
@@ -47,7 +48,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const headings = extractHeadings(html);
   const related = await listRelatedPosts(post.id, post.categoryId, 3);
   const tags = await getPostTagNames(post.id);
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+  const site = SITE_URL;
 
   const jsonLd = {
     "@context": "https://schema.org",

@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AlertCircle, ArrowUpRight, Check, LoaderCircle, Mail, MapPin, Phone } from "lucide-react";
+import { SocialGlyph } from "@/components/brand/SocialGlyph";
 import { TimeZoneHelper } from "@/components/TimeZoneHelper";
 
 type Social = { name: string; url: string; icon?: string | null };
@@ -11,15 +13,19 @@ export function ContactSection({
   location,
   whatsapp,
   social,
+  standalone = false,
 }: {
   email?: string | null;
   phone?: string | null;
   location?: string | null;
   whatsapp?: string | null;
   social: Social[];
+  standalone?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const Heading = standalone ? "h1" : "h2";
+  const FormHeading = standalone ? "h2" : "h3";
   const waDigits = (whatsapp || phone || "").replace(/[^\d]/g, "");
   const waHref = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent("Hi Zain — I’d like to discuss a project with ZainCodes.")}`
@@ -29,7 +35,8 @@ export function ContactSection({
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    const form = new FormData(e.currentTarget);
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -51,7 +58,7 @@ export function ContactSection({
         type: "ok",
         text: "Thanks — your message is in. I’ll get back to you soon.",
       });
-      e.currentTarget.reset();
+      formElement.reset();
     } catch {
       setMsg({ type: "err", text: "Network error. Please try again." });
     } finally {
@@ -63,8 +70,8 @@ export function ContactSection({
     <section className="home-section contact-section" id="contact" aria-labelledby="contact-title">
       <div className="container contact-shell">
         <div className="contact-intro">
-          <p className="mono-label"><span>07</span> Contact</p>
-          <h2 id="contact-title">Tell me what you’re building</h2>
+          <p className="mono-label">Contact</p>
+          <Heading id="contact-title">{standalone ? "Let's build something worth shipping" : "Tell me what you’re building"}</Heading>
           <p className="contact-lede">
             I work remotely with teams worldwide. Tell me what you need built, who it serves, and when you want to start. You can also reach me by email or WhatsApp.
           </p>
@@ -72,19 +79,19 @@ export function ContactSection({
           <div className="contact-direct">
             {email ? (
               <a className="contact-direct-link" href={`mailto:${email}`}>
-                <span>Email</span>
+                <span><Mail size={16} strokeWidth={1.8} aria-hidden /> Email</span>
                 <strong>{email}</strong>
               </a>
             ) : null}
             {waHref ? (
               <a className="contact-direct-link" href={waHref} target="_blank" rel="noopener noreferrer">
-                <span>WhatsApp</span>
+                <span><Phone size={16} strokeWidth={1.8} aria-hidden /> WhatsApp</span>
                 <strong>{whatsapp || phone}</strong>
               </a>
             ) : null}
             {location ? (
               <div className="contact-direct-link static">
-                <span>Based in</span>
+                <span><MapPin size={16} strokeWidth={1.8} aria-hidden /> Based in</span>
                 <strong>{location}</strong>
               </div>
             ) : null}
@@ -92,7 +99,7 @@ export function ContactSection({
 
           {social.length ? (
             <div className="contact-social">
-              {social.map((s) => (
+              {social.filter((s) => /^https?:\/\//i.test(s.url)).map((s) => (
                 <a
                   key={s.url}
                   href={s.url}
@@ -101,7 +108,7 @@ export function ContactSection({
                   className="contact-social-btn"
                   aria-label={s.name}
                 >
-                  <span>{s.name}</span>
+                  <SocialGlyph name={s.name} size={16} /><span>{s.name}</span>
                 </a>
               ))}
             </div>
@@ -111,7 +118,7 @@ export function ContactSection({
 
         <form className="contact-form tw:grid tw:self-start tw:gap-4" aria-labelledby="inquiry-title" onSubmit={onSubmit}>
           <div className="contact-form-header">
-            <h3 id="inquiry-title">Project inquiry</h3>
+            <FormHeading id="inquiry-title">Project inquiry</FormHeading>
           </div>
           <div className="contact-form-row tw:grid tw:gap-4">
             <label>
@@ -131,6 +138,8 @@ export function ContactSection({
               <option value="mobile">Mobile App</option>
               <option value="flutter">Flutter</option>
               <option value="android">Android</option>
+              <option value="custom_software">Custom Software</option>
+              <option value="desktop">Desktop Applications</option>
             </select>
           </label>
           <label>
@@ -145,9 +154,12 @@ export function ContactSection({
           </label>
           <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
           <button className="btn contact-submit" type="submit" disabled={busy}>
-            {busy ? "Sending…" : "Send message"}
+            {busy ? <><LoaderCircle size={18} strokeWidth={1.8} aria-hidden /> Sending…</> : <>Send message <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden /></>}
           </button>
-          {msg ? <div className={`notice ${msg.type === "err" ? "error" : ""}`}>{msg.text}</div> : null}
+          {msg ? <div role={msg.type === "err" ? "alert" : "status"} className={`notice ${msg.type === "err" ? "error" : ""}`}>
+            {msg.type === "err" ? <AlertCircle size={18} strokeWidth={1.8} aria-hidden /> : <Check size={18} strokeWidth={1.8} aria-hidden />}
+            {msg.text}
+          </div> : null}
         </form>
       </div>
     </section>

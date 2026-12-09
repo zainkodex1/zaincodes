@@ -1,9 +1,12 @@
+import { TechIcon } from "@/components/brand/TechIcon";
+
 type Category = { id: number; title: string; skills: Array<{ id: number; name: string }> };
 
 const groups = [
   { name: "Mobile", tools: ["Kotlin", "Hilt", "Retrofit", "Room", "Media3", "WorkManager", "Flutter", "Dart", "Riverpod", "Provider", "Dio"] },
-  { name: "Full-stack", tools: ["Node.js", "Next.js", "TypeScript", "Postgres", "Prisma / Drizzle", "Cloudflare Workers / D1", "Firebase", "Stripe", "Twilio"] },
-  { name: "Practice", tools: ["Git", "CI/CD", "Agile", "Play Store publishing"] },
+  { name: "Backend & APIs", tools: ["Node.js", "PostgreSQL", "Prisma", "Drizzle", "Cloudflare Workers / D1", "Firebase", "Stripe", "Twilio"] },
+  { name: "Web & full-stack", tools: ["React", "Next.js", "TypeScript"] },
+  { name: "Tools", tools: ["Git", "CI/CD", "Agile", "Play Store publishing"] },
 ];
 
 const superseded = new Set([
@@ -22,14 +25,14 @@ export function SkillsShowcase({ categories }: { categories: Category[] }) {
     <section className="home-section stack-section" id="skills" aria-labelledby="stack-title">
       <div className="container">
         <div className="home-section-head">
-          <p className="mono-label"><span>04</span> Stack</p>
+          <p className="mono-label">Stack</p>
           <h2 id="stack-title">Tools I use</h2>
         </div>
         <div className="stack-groups">
           {stack.map(({ name, tools }) => (
             <section key={name} className="stack-group">
               <h3>{name}</h3>
-              <ul>{tools.map((tool) => <li key={tool} className="tool-chip">{tool}</li>)}</ul>
+              <ul>{tools.map((tool) => <li key={tool} className="tool-chip"><TechIcon name={tool} size={20} />{tool}</li>)}</ul>
             </section>
           ))}
         </div>

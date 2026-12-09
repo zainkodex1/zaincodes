@@ -1,9 +1,10 @@
+import { SITE_URL } from "@/lib/site";
 import { listPublishedPosts } from "@/lib/blog/queries";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+  const base = SITE_URL;
   const { posts } = await listPublishedPosts({ limit: 50 });
   const items = posts
     .map(

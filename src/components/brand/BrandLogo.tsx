@@ -27,21 +27,8 @@ export function BrandLogo({
   const s = sizes[size];
   const inner = (
     <span className={`brand-logo brand-logo-${size} ${className}`.trim()}>
-      <svg
-        className="brand-logo-mark"
-        viewBox="70 130 372 252"
-        width={s.icon * 1.42}
-        height={s.icon}
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path className="brand-bracket-start" d="M182 150 100 256 182 362" strokeWidth="32" />
-        <path className="brand-bracket-end" d="m330 150 82 106-82 106" strokeWidth="32" />
-        <path d="M216 196h80L216 316h80" stroke="currentColor" strokeWidth="30" />
-      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand-logo-mark" src="/brand/mark.svg" width={s.icon} height={s.icon} alt="" />
       {showText ? (
         <span className="brand-logo-word" style={{ fontSize: s.text }}>
           <span className="brand-logo-zain">Zain</span>

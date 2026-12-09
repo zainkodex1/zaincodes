@@ -9,7 +9,7 @@ export function HowIWork() {
     <section className="home-section practice-section" aria-labelledby="practice-title">
       <div className="container">
         <div className="home-section-head">
-          <p className="mono-label"><span>03</span> Process</p>
+          <p className="mono-label">Process</p>
           <h2 id="practice-title">How I work</h2>
         </div>
         <div className="practice-notes">

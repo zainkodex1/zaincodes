@@ -5,16 +5,18 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { Download, Menu, X } from "lucide-react";
+import { SocialGlyph } from "@/components/brand/SocialGlyph";
 
 const links = [
   { href: "/projects", label: "Work" },
-  { href: "/#services", label: "Services" },
+  { href: "/services", label: "Services" },
   { href: "/blog", label: "Blog" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader({ hasResume }: { hasResume: boolean }) {
+export function SiteHeader({ hasResume, social = [] }: { hasResume: boolean; social?: Array<{ name: string; url: string }> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -44,13 +46,18 @@ export function SiteHeader({ hasResume }: { hasResume: boolean }) {
             const active = pathname === href;
             return <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>;
           })}
-          {hasResume ? <a href="/api/resume" onClick={() => setOpen(false)}>Resume</a> : null}
+          {hasResume ? <a className="nav-resume btn btn-secondary" href="/api/resume" onClick={() => setOpen(false)}><Download size={16} strokeWidth={1.8} aria-hidden />Resume</a> : null}
+          <div className="nav-social">
+            {social.filter(({ url }) => /^https?:\/\//i.test(url)).map(({ name, url }) => (
+              <a href={url} key={url} aria-label={name} target="_blank" rel="noopener noreferrer"><SocialGlyph name={name} /></a>
+            ))}
+          </div>
         </nav>
         <div className="nav-controls">
           <ThemeToggle />
           <button ref={toggle} className="nav-toggle" type="button" aria-controls="site-navigation"
-            aria-expanded={open} onClick={() => setOpen((visible) => !visible)}>
-            {open ? "Close" : "Menu"}
+            aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((visible) => !visible)}>
+            {open ? <X size={20} strokeWidth={1.8} aria-hidden /> : <Menu size={20} strokeWidth={1.8} aria-hidden />}
           </button>
         </div>
       </div>

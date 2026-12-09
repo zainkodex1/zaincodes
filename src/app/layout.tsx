@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { JetBrains_Mono, Manrope, Sora } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getHomeContent } from "@/lib/content";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { OG_COVER, SITE_NAME, SITE_URL } from "@/lib/site";
+import { StructuredData } from "@/components/StructuredData";
 import "./globals.css";
 import "./portfolio-utilities.css";
 import "./project-cover.css";
 import "./portfolio.css";
+import "./premium.css";
 
-const display = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument", weight: "400" });
-const body = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const display = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
+const body = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", weight: "500", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "ZainCodes — Web, Full Stack & Mobile Development",
     template: "%s | ZainCodes",
@@ -25,8 +28,12 @@ export const metadata: Metadata = {
     "ZainCodes builds production web platforms, full-stack systems, and Android/Flutter mobile applications with clean architecture and careful craft.",
   robots: { index: true, follow: true },
   icons: {
-    icon: "/favicon.svg",
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/icon-32.png", sizes: "32x32" }, { url: "/brand/icon-16.png", sizes: "16x16" }],
+    apple: { url: "/brand/apple-touch-icon.png", sizes: "180x180" },
   },
+  manifest: "/site.webmanifest",
+  openGraph: { type: "website", siteName: SITE_NAME, images: [OG_COVER] },
+  twitter: { card: "summary_large_image", images: [OG_COVER.url] },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -57,9 +64,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
+        <StructuredData data={{ "@context": "https://schema.org", "@graph": [
+          { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Zain Saeed", url: SITE_URL,
+            jobTitle: "Full-Stack & Mobile Developer", sameAs: social.map(({ url }) => url).filter((url) => /^https?:\/\//i.test(url)),
+            address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" } },
+          { "@type": "ProfessionalService", "@id": `${SITE_URL}/#service`, name: SITE_NAME, url: SITE_URL, founder: { "@id": `${SITE_URL}/#person` } },
+          { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#person` } },
+        ] }} />
         <ThemeProvider>
           <div className="site-shell">
-            <SiteHeader hasResume={hasResume} />
+            <SiteHeader hasResume={hasResume} social={social} />
             {children}
             <SiteFooter
               blurb={footerBlurb}

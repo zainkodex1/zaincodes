@@ -1,103 +1,137 @@
-/* Shared 4:3 media and stack blueprints. */
+/* Project media stages share the same composition from the index to the lightbox. */
 .project-cover {
-  --cover-paper: #ede4d8;
-  --cover-ink: #2b2520;
-  --cover-line: #8b796a;
   position: relative;
   container: cover / inline-size;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--border);
+  aspect-ratio: 16 / 10;
   border-radius: var(--radius-media);
   overflow: clip;
-  background: var(--bg-elevated);
+  background: var(--neutral-9);
 }
-.project-cover .pbanner, .project-cover .pbanner-stage {
+.project-cover :is(.pbanner, .pbanner-stage),
+:is(.pg-card, .pg-media, .case-hero-media) .project-cover .pbanner-stage {
   width: 100%;
   height: 100%;
   max-height: none;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   border-radius: 0;
-  background: var(--bg-elevated);
 }
-.pg-card .project-cover .pbanner-stage, .pg-media .project-cover .pbanner-stage, .case-hero-media .project-cover .pbanner-stage {
-  aspect-ratio: 4 / 3;
-  max-height: none;
-}
-.project-blueprint {
-  position: absolute;
-  inset: 0;
+.project-placeholder {
+  container: placeholder / inline-size;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: clamp(3px, 2cqw, 10px);
-  padding: clamp(6px, 3.5cqw, 24px);
-  background: var(--cover-paper);
-  color: var(--cover-ink);
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  background: var(--neutral-9);
+  color: var(--night-text);
+  text-align: start;
 }
-.blueprint-tone-1 { --cover-paper: #e5ddd2; }
-.blueprint-tone-2 { --cover-paper: #dcdacc; }
-.blueprint-tone-3 { --cover-paper: #ece3d4; }
-html[data-theme="dark"] .project-cover, .home-work .project-cover {
-  --cover-paper: #2a261f;
-  --cover-ink: var(--paper);
-  --cover-line: #8b7e67;
+.placeholder-label, .placeholder-caption {
+  font: 500 clamp(.625rem, 2.4cqw, .875rem)/1.3 var(--font-mono);
+  color: var(--night-muted);
 }
-html[data-theme="dark"] .blueprint-tone-1, .home-work .blueprint-tone-1 { --cover-paper: #302a23; }
-html[data-theme="dark"] .blueprint-tone-2, .home-work .blueprint-tone-2 { --cover-paper: #292c25; }
-html[data-theme="dark"] .blueprint-tone-3, .home-work .blueprint-tone-3 { --cover-paper: #342b24; }
-.blueprint-top {
+.placeholder-label {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--cover-line);
-  padding-bottom: clamp(3px, 1.5cqw, 8px);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--night-line);
+  padding-bottom: var(--space-2);
 }
-.project-blueprint .mono-label { color: inherit; font-size: 0.75rem; }
-.blueprint-number { color: var(--numeral-color); font: 400 clamp(1.25rem, 11cqw, 4rem)/0.82 var(--font-display); }
-.project-cover-device { position: relative; min-height: 0; height: 100%; align-self: stretch; display: grid; place-items: center; }
-.project-cover-device svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--cover-line); stroke-width: 1; pointer-events: none; }
-.project-cover-device svg :is(path,rect) { vector-effect: non-scaling-stroke; }
-.project-cover-device .blueprint-phone { fill: var(--cover-paper); }
-.project-cover-device strong {
+.placeholder-label span:last-child { color: var(--signal-6); }
+.placeholder-caption { border-top: 1px solid var(--night-line); padding-top: var(--space-2); }
+.placeholder-device {
   position: relative;
-  max-width: 68%;
+  display: grid;
+  place-items: center;
+  min-height: 0;
   text-align: center;
+}
+.placeholder-device svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--night-faint);
+  stroke-width: .75;
+}
+.placeholder-device strong {
+  position: relative;
+  max-width: 76%;
+  font: 700 clamp(.875rem, 5cqw, 2.5rem)/1.08 var(--font-display);
+  letter-spacing: -.035em;
   text-wrap: balance;
-  overflow-wrap: anywhere;
-  font: 400 clamp(1rem, 8.4cqw, 3rem)/0.95 var(--font-display);
 }
-.project-cover-device.device-phone strong { max-width: 36%; font-size: clamp(1rem, 5.4cqw, 2rem); }
-.project-cover-device.device-both strong { margin-inline-end: 14%; }
-.blueprint-stack {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-self: end;
-  margin: 0;
+.placeholder-device-phone strong {
+  max-width: 31%;
+  font-size: clamp(.7rem, 3.15cqw, 1.45rem);
+  overflow-wrap: anywhere;
+}
+.project-gallery-stage {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--cover-line);
+  border: 0;
+  border-radius: var(--radius);
+  overflow: clip;
+  background: var(--neutral-9);
 }
-.blueprint-stack li {
-  min-width: 0;
+button.project-gallery-stage { cursor: zoom-in; }
+.project-gallery-stage > img, .project-gallery-thumbs img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.gallery-expand {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
   display: grid;
-  gap: 0.1em;
-  padding: clamp(2px, 1.15cqw, 7px) clamp(2px, 1cqw, 7px);
-  font: 400 0.75rem/1.13 var(--font-mono);
-  overflow-wrap: anywhere;
+  place-items: center;
+  width: var(--btn-h-sm);
+  height: var(--btn-h-sm);
+  border-radius: var(--radius-sm);
+  background: var(--neutral-7);
+  color: var(--night-text);
 }
-.blueprint-stack li + li { border-inline-start: 1px solid var(--cover-line); }
-.blueprint-stack li > span { text-transform: uppercase; }
-.blueprint-stack li > b { font-weight: 500; }
-@container cover (max-width: 340px) {
-  .blueprint-stack { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .blueprint-stack li:nth-child(odd) { border-inline-start: 0; }
-  .blueprint-stack li:nth-child(n+3) { border-top: 1px solid var(--cover-line); }
-  .project-cover-device strong { font-size: 1rem; }
+.project-gallery-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
-@container cover (max-width: 174px) {
-  .blueprint-stack li > span { display: none; }
-  .project-blueprint .mono-label { letter-spacing: normal; }
+.project-gallery-thumbs { display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-1); }
+.project-gallery-thumbs button {
+  flex: 0 0 clamp(3rem, 15vw, 7rem);
+  aspect-ratio: 16 / 10;
+  min-height: var(--btn-h-sm);
+  display: grid;
+  place-items: center;
+  border: var(--hairline);
+  background: var(--neutral-9);
+  border-radius: var(--radius-sm);
+  color: var(--night-text);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.project-gallery-thumbs button[aria-pressed="true"] { border-color: var(--accent); outline: 1px solid var(--accent); }
+.project-gallery-thumbs :is(.placeholder-label, .placeholder-caption, .placeholder-device strong) { display: none; }
+.project-gallery-dialog {
+  width: min(60rem, calc(100% - 2 * var(--gutter)));
+  max-height: 90dvh;
+  overflow: auto;
+  padding: var(--space-3);
+  border: var(--hairline);
+  border-radius: var(--radius);
+  color: var(--fg);
+  background: var(--bg-elevated);
+}
+.project-gallery-dialog::backdrop { background: var(--night-overlay); }
+.project-gallery-dialog > button { margin: 0 0 var(--space-2) auto; display: flex; }
+.project-gallery-dialog-nav { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-3); }
+@container placeholder (max-width: 385px) {
+  .placeholder-device-phone strong { max-width: 42%; font-size: clamp(.68rem, 3cqw, .875rem); }
+  .placeholder-caption, .placeholder-label { padding-block: 0; }
 }

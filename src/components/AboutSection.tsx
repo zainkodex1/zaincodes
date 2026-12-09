@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 const bio = "I’m a full-stack and mobile developer at Kodex Technologies in Lahore. I work remotely with clients and teams worldwide. My background is in native Android and Flutter, and I build the Node.js APIs and Next.js interfaces those apps need.";
 
@@ -14,7 +15,7 @@ export function AboutSection({ introText, company, location, hasResume }: {
     <section className="home-section" id="about" aria-labelledby="about-title">
       <div className="container about-pull">
         <div className="home-section-head">
-          <p className="mono-label"><span>05</span> About</p>
+          <p className="mono-label">About</p>
           <h2 id="about-title">From the interface to the API</h2>
         </div>
         <div className="home-section-copy">
@@ -26,7 +27,8 @@ export function AboutSection({ introText, company, location, hasResume }: {
           </dl>
           <div className="home-actions tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">
             {hasResume ? <a className="text-link" href="/api/resume">Download resume <span aria-hidden>↗</span></a> : null}
-            <Link className="text-link" href="#contact">Get in touch <span aria-hidden>↘</span></Link>
+            <Link className="text-link" href="/about">More about me <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden /></Link>
+            <Link className="text-link" href="/contact">Get in touch <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden /></Link>
           </div>
         </div>
       </div>

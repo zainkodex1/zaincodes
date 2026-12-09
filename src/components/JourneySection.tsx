@@ -145,7 +145,7 @@ export function JourneySection({
     <section className="home-section experience-section" id="experience" aria-labelledby="experience-title">
       <div className="container">
         <div className="home-section-head">
-          <p className="mono-label"><span>02</span> Timeline</p>
+          <p className="mono-label">Timeline</p>
           <h2 id="experience-title">Experience &amp; education</h2>
         </div>
         <div>

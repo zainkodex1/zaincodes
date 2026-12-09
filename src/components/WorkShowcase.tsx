@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight, Globe, Smartphone } from "lucide-react";
 import { CategoryGlyph } from "@/components/brand/CategoryGlyph";
+import { TechIcon } from "@/components/brand/TechIcon";
+import { SocialGlyph } from "@/components/brand/SocialGlyph";
 import { ProjectCover } from "@/components/ProjectCover";
 import { Reveal } from "@/components/motion/Reveal";
 import { resolveCategory } from "@/lib/project-taxonomy";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
+import { projectAppStoreLine, projectEditorial } from "@/lib/project-editorial";
 
 export type WorkItem = {
   slug: string;
@@ -16,6 +20,7 @@ export type WorkItem = {
   needsGroupReview?: number | null;
   typeSlugs?: string[] | null;
   description?: string | null;
+  longDescription?: string | null;
   coverUrl?: string | null;
   thumbnailUrl?: string | null;
   videoUrl?: string | null;
@@ -47,6 +52,7 @@ export function ProjectCard({
 }) {
   const tech = (p.technologies || []).slice(0, featured ? 6 : 5);
   const cat = resolveCategory(p.category, p.categoryIcon);
+  const editorial = projectEditorial(p.slug);
   return (
     <article className={`pg-card ${featured ? "is-featured" : ""}`}>
       <Link href={`/portfolio/${p.slug}`} className="pg-media">
@@ -57,20 +63,21 @@ export function ProjectCard({
           <CategoryGlyph icon={cat.icon} size={12} />
           <span>{cat.label}</span>
         </p>
-        <h3>
+        <h2>
           <Link href={`/portfolio/${p.slug}`}>{p.title}</Link>
-        </h3>
+        </h2>
         {tech.length ? (
           <ul className="pg-tech">
             {tech.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}><TechIcon name={t} size={16} />{t}</li>
             ))}
           </ul>
         ) : null}
         {p.description ? <p className="pg-desc">{p.description}</p> : null}
+        {editorial ? <p className="pg-result"><strong>{editorial.role}</strong><span>{editorial.outcome}</span></p> : null}
         <div className="pg-actions">
           <Link className="pg-cta" href={`/portfolio/${p.slug}`}>
-            View case study <span aria-hidden>→</span>
+            View case study <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
           </Link>
           <ProjectLinks project={p} />
         </div>
@@ -80,16 +87,21 @@ export function ProjectCard({
 }
 
 function ProjectLinks({ project }: { project: WorkItem }) {
+  const editorial = projectEditorial(project.slug);
+  if (editorial?.privateLinks) return null;
+  const store = isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
+  const appStore = projectAppStoreLine(project.longDescription)?.[1];
   const links = [
-    isProjectLink(project.liveLink) ? { url: project.liveLink, label: "Live" } : null,
-    isProjectLink(project.playStoreLink) ? { url: project.playStoreLink, label: projectStoreLabel(project.playStoreLink) } : null,
-    isProjectLink(project.githubLink, "githubLink") ? { url: project.githubLink, label: "GitHub" } : null,
+    isProjectLink(project.liveLink) ? { url: project.liveLink, label: "Live", icon: <Globe size={16} strokeWidth={1.8} aria-hidden /> } : null,
+    store ? { url: store, label: projectStoreLabel(store), icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden /> } : null,
+    appStore && appStore !== store ? { url: appStore, label: "App Store", icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden /> } : null,
+    isProjectLink(project.githubLink, "githubLink") ? { url: project.githubLink, label: "GitHub", icon: <SocialGlyph name="github" size={16} /> } : null,
   ];
   if (!links.some(Boolean)) return null;
   return (
     <div className="pg-ext">
       {links.map((link) => link && (
-        <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden>↗</span></a>
+        <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.icon}{link.label}</a>
       ))}
     </div>
   );
@@ -105,7 +117,7 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
       <div className="container">
         <div className="home-section-head work-index-heading">
           <div>
-            <p className="mono-label"><span>01</span> Portfolio</p>
+            <p className="mono-label">Portfolio</p>
             <h2 id="work-title">Selected work</h2>
           </div>
           <Link className="text-link" href="/projects">All projects <span aria-hidden>↗</span></Link>
