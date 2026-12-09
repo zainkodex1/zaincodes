@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CategoryGlyph } from "@/components/brand/CategoryGlyph";
-import { ProjectBanner } from "@/components/ProjectBanner";
+import { ProjectCover } from "@/components/ProjectCover";
 import { Reveal } from "@/components/motion/Reveal";
 import { resolveCategory } from "@/lib/project-taxonomy";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
@@ -39,32 +39,18 @@ export type WorkItem = {
 export function ProjectCard({
   p,
   featured = false,
+  numeral,
 }: {
   p: WorkItem;
   featured?: boolean;
+  numeral?: number;
 }) {
   const tech = (p.technologies || []).slice(0, featured ? 6 : 5);
   const cat = resolveCategory(p.category, p.categoryIcon);
   return (
     <article className={`pg-card ${featured ? "is-featured" : ""}`}>
       <Link href={`/portfolio/${p.slug}`} className="pg-media">
-        <ProjectBanner
-          title={p.title}
-          category={p.category}
-          coverUrl={p.coverUrl}
-          thumbnailUrl={p.thumbnailUrl}
-          videoUrl={p.videoUrl}
-          videoPosterUrl={p.videoPosterUrl}
-          showcaseMode={p.showcaseMode}
-          showcaseAutoplay={p.showcaseAutoplay}
-          slideshowIntervalMs={p.slideshowIntervalMs}
-          imageFit={p.imageFit}
-          bannerAspect="16/10"
-          scrollPreview={p.scrollPreview}
-          showcaseImageOrder={p.showcaseImageOrder}
-          screenshots={p.screenshots}
-          size="md"
-        />
+        <ProjectCover {...p} numeral={numeral} size="md" />
       </Link>
       <div className="pg-body">
         <p className="pg-cat">
@@ -132,11 +118,11 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
                 <div className="work-index-copy">
                   <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
                   <h3><Link href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></h3>
-                  {project.description ? <p>{project.description}</p> : null}
+                  {project.description ? <p className="work-summary">{project.description}</p> : null}
                   <ProjectLinks project={project} />
                 </div>
                 <div className="work-index-preview">
-                  <ProjectBanner {...project} bannerAspect="16/10" size={index === 0 ? "md" : "sm"} />
+                  <ProjectCover {...project} numeral={index + 1} size={index === 0 ? "md" : "sm"} />
                 </div>
               </Reveal>
             </li>

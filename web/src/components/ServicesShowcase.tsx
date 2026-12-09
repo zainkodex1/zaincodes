@@ -22,7 +22,7 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
   const bySlug = new Map(services.map((service) => [service.slug, service]));
   return (
     <section className="home-section service-section" id="services" aria-labelledby="services-title">
-      <div className="container home-split">
+      <div className="container">
         <div className="home-section-head">
           <p className="mono-label"><span>06</span> Services</p>
           <h2 id="services-title">What I build</h2>

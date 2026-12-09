@@ -85,7 +85,7 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
     <div className="pg-grid pg-grid--gallery">
       {items.map((p, i) => (
         <Reveal key={p.slug} className="pg-grid-item" delay={Math.min(i * 0.03, 0.18)}>
-          <ProjectCard p={p} />
+          <ProjectCard p={p} numeral={projects.indexOf(p) + 1} />
         </Reveal>
       ))}
     </div>

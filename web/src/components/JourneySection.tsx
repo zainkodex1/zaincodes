@@ -135,15 +135,15 @@ export function JourneySection({
     };
   });
   const records = [
-    ...(roles.length ? roles : [{ key: "role", title: "Full-Stack & Mobile Developer", place: "Kodex Technologies", dates: "Sep 2022 – Present", summary: null }]),
     ...(degrees.length ? degrees : [{ key: "degree", title: "BSc Computer Science", place: "Superior University", dates: "2019 – 2023", summary: null }]),
+    ...(roles.length ? roles : [{ key: "role", title: "Full-Stack & Mobile Developer", place: "Kodex Technologies", dates: "Sep 2022 – Present", summary: null }]),
   ];
   const projectNames = ["campus-insight-ii-skans", "foxtinn-hotel-operations", "foxtserve", "baby-sos-childcare"];
   const milestones = projectNames.flatMap((slug) => projects.filter((project) => project.slug === slug));
 
   return (
     <section className="home-section experience-section" id="experience" aria-labelledby="experience-title">
-      <div className="container home-split">
+      <div className="container">
         <div className="home-section-head">
           <p className="mono-label"><span>02</span> Timeline</p>
           <h2 id="experience-title">Experience &amp; education</h2>
@@ -160,15 +160,17 @@ export function JourneySection({
                 </div>
               </li>
             ))}
+            {milestones.length ? (
+              <li className="resume-milestones">
+                <div>
+                  <h3>Project milestones</h3>
+                  <ul>
+                    {milestones.map((project) => <li key={project.slug}><Link className="text-link" href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></li>)}
+                  </ul>
+                </div>
+              </li>
+            ) : null}
           </ol>
-          {milestones.length ? (
-            <div className="resume-milestones">
-              <h3>Project milestones</h3>
-              <ul>
-                {milestones.map((project) => <li key={project.slug}><Link className="text-link" href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></li>)}
-              </ul>
-            </div>
-          ) : null}
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProjectBanner } from "@/components/ProjectBanner";
+import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { Reveal } from "@/components/motion/Reveal";
 import { getProjectBySlug, listPublishedProjects } from "@/lib/content";
@@ -109,24 +109,7 @@ export default async function ProjectDetailPage({
             </div>
           </div>
           <div className="case-hero-media">
-            <ProjectBanner
-              className="case-hero-banner"
-              title={project.title}
-              category={project.category}
-              coverUrl={project.coverUrl}
-              thumbnailUrl={project.thumbnailUrl}
-              videoUrl={project.videoUrl}
-              videoPosterUrl={project.videoPosterUrl}
-              showcaseMode={project.showcaseMode}
-              showcaseAutoplay={project.showcaseAutoplay}
-              slideshowIntervalMs={project.slideshowIntervalMs}
-              imageFit={project.imageFit}
-              bannerAspect={project.bannerAspect}
-              scrollPreview={project.scrollPreview}
-              showcaseImageOrder={project.showcaseImageOrder}
-              screenshots={project.screenshots}
-              size="lg"
-            />
+            <ProjectCover {...project} numeral={idx >= 0 ? idx + 1 : undefined} size="lg" />
           </div>
         </div>
       </div>
@@ -297,24 +280,8 @@ export default async function ProjectDetailPage({
               {related.map((p) => (
                 <article key={p.slug} className="pg-card">
                   <Link href={`/portfolio/${p.slug}`} className="pg-media">
-                    <ProjectBanner
-                      title={p.title}
-                      category={p.category}
-                      coverUrl={p.coverUrl}
-                      thumbnailUrl={p.thumbnailUrl}
-                      videoUrl={p.videoUrl}
-                      videoPosterUrl={p.videoPosterUrl}
-                      showcaseMode={p.showcaseMode}
-                      showcaseAutoplay={0}
-                      slideshowIntervalMs={p.slideshowIntervalMs}
-                      imageFit={p.imageFit}
-                      bannerAspect={p.bannerAspect}
-                      scrollPreview={0}
-                      showcaseImageOrder={p.showcaseImageOrder}
-                      screenshots={p.screenshots}
-                      size="sm"
-                      interactive={false}
-                    />
+                    <ProjectCover {...p} numeral={all.findIndex((item) => item.slug === p.slug) + 1} size="sm"
+                      interactive={false} showcaseAutoplay={0} scrollPreview={0} />
                   </Link>
                   <div className="pg-body">
                     <p className="pg-cat">{resolveCategory(p.category).label}</p>

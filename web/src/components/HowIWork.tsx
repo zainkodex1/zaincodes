@@ -13,7 +13,12 @@ export function HowIWork() {
           <h2 id="practice-title">How I work</h2>
         </div>
         <div className="practice-notes">
-          {practices.map(([title, copy]) => <article key={title}><h3>{title}</h3><p>{copy}</p></article>)}
+          {practices.map(([title, copy], index) => (
+            <article key={title}>
+              <span className="practice-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3><p>{copy}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

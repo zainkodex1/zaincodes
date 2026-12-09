@@ -20,7 +20,7 @@ export function SkillsShowcase({ categories }: { categories: Category[] }) {
 
   return (
     <section className="home-section stack-section" id="skills" aria-labelledby="stack-title">
-      <div className="container home-split">
+      <div className="container">
         <div className="home-section-head">
           <p className="mono-label"><span>04</span> Stack</p>
           <h2 id="stack-title">Tools I use</h2>
@@ -29,7 +29,7 @@ export function SkillsShowcase({ categories }: { categories: Category[] }) {
           {stack.map(({ name, tools }) => (
             <section key={name} className="stack-group">
               <h3>{name}</h3>
-              <ul>{tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+              <ul>{tools.map((tool) => <li key={tool} className="tool-chip">{tool}</li>)}</ul>
             </section>
           ))}
         </div>
