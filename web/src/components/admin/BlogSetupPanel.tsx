@@ -4,7 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
 
 export function BlogSetupPanel() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<{
+    checklist: Record<string, boolean>;
+    gsc: { connected: boolean; nextStep: string; status: string };
+    ga4: { connected: boolean; nextStep: string; status: string };
+    monetization: { enabled: boolean };
+  } | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [enabled, setEnabled] = useState(false);

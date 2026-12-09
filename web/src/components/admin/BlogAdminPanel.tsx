@@ -62,7 +62,7 @@ export function BlogAdminPanel() {
   const [posts, setPosts] = useState<PostListItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [revisions, setRevisions] = useState<any[]>([]);
+  const [revisions, setRevisions] = useState<Array<{ id: number; version: number; createdAt: string }>>([]);
   const [seo, setSeo] = useState<SeoWarning[]>([]);
   const [busy, setBusy] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
