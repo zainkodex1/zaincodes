@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseVideoUrl } from "@/lib/media";
+import { resolveCategory } from "@/lib/project-taxonomy";
 import {
   aspectCss,
   isTruthyFlag,
@@ -258,13 +259,9 @@ export function ProjectBanner({
 
 function Placeholder({ title, category }: { title: string; category?: string | null }) {
   return (
-    <div className="pbanner-placeholder" role="img" aria-label={`${title} placeholder`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/zaincodes-icon-dark.svg" alt="" width={48} height={34} className="brand-logo-mark-dark" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/zaincodes-icon-light.svg" alt="" width={48} height={34} className="brand-logo-mark-light" />
+    <div className="pbanner-placeholder">
+      {category ? <span>{resolveCategory(category).label}</span> : null}
       <strong>{title}</strong>
-      {category ? <span>{category}</span> : null}
     </div>
   );
 }

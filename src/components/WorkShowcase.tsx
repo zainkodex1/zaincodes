@@ -120,8 +120,15 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
   if (!projects.length) return null;
 
   const featuredList = projects.filter((p) => Number(p.isFeatured) === 1);
-  const curated = featuredList.length ? featuredList : projects.slice(0, 6);
-  const tree = buildShowcaseTree(curated);
+  const renderGrid = (items: WorkItem[]) => (
+    <div className="pg-grid pg-grid--gallery">
+      {items.map((p, i) => (
+        <Reveal key={p.slug} className="pg-grid-item" delay={Math.min(i * 0.04, 0.2)}>
+          <ProjectCard p={p} />
+        </Reveal>
+      ))}
+    </div>
+  );
 
   return (
     <section className="section work-section" id="work">
@@ -162,7 +169,7 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
           </Link>
         </nav>
 
-        {tree.map((ctx) => (
+        {featuredList.length ? renderGrid(featuredList) : buildShowcaseTree(projects.slice(0, 6)).map((ctx) => (
           <section key={ctx.id} className="pg-chapter" aria-labelledby={`work-ctx-${ctx.id}`}>
             <Reveal>
               <header className="pg-chapter-head">
@@ -176,13 +183,7 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
                 </p>
               </header>
             </Reveal>
-            <div className="pg-grid pg-grid--gallery">
-              {ctx.items.map((p, i) => (
-                <Reveal key={p.slug} className="pg-grid-item" delay={Math.min(i * 0.04, 0.2)}>
-                  <ProjectCard p={p} />
-                </Reveal>
-              ))}
-            </div>
+            {renderGrid(ctx.items)}
           </section>
         ))}
       </div>

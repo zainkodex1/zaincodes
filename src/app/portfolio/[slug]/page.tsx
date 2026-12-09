@@ -58,6 +58,12 @@ export default async function ProjectDetailPage({
   const liveLink = isProjectLink(project.liveLink) ? project.liveLink : null;
   const storeLink = isProjectLink(project.playStoreLink) ? project.playStoreLink : null;
   const githubLink = isProjectLink(project.githubLink, "githubLink") ? project.githubLink : null;
+  // A separate App Store line in the CMS overview can supplement the primary store field.
+  const appStoreLine = project.longDescription?.match(/^App Store:[ \t]*(https:\/\/apps\.apple\.com\/[^\s]+)[ \t]*$/m);
+  const appStoreLink = isProjectLink(appStoreLine?.[1]) ? appStoreLine[1] : null;
+  const overview = appStoreLine && appStoreLink
+    ? project.longDescription?.replace(appStoreLine[0], "").trim()
+    : project.longDescription;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -128,11 +134,16 @@ export default async function ProjectDetailPage({
       <div className="container case-body">
         <div className="case-grid">
           <div className="case-main">
-            {project.longDescription ? (
+            {overview || (appStoreLink && appStoreLink !== storeLink) ? (
               <Reveal>
                 <section className="case-block">
                   <h2>Overview</h2>
-                  <p className="case-prose">{project.longDescription}</p>
+                  {overview ? <p className="case-prose">{overview}</p> : null}
+                  {appStoreLink && appStoreLink !== storeLink ? (
+                    <a className="case-overview-link" href={appStoreLink} target="_blank" rel="noopener noreferrer">
+                      App Store
+                    </a>
+                  ) : null}
                 </section>
               </Reveal>
             ) : null}
