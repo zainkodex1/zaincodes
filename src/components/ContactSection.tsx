@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { SocialGlyph } from "@/components/brand/SocialGlyph";
-import { Reveal } from "@/components/motion/Reveal";
+import { TimeZoneHelper } from "@/components/TimeZoneHelper";
 
 type Social = { name: string; url: string; icon?: string | null };
 
@@ -61,97 +60,92 @@ export function ContactSection({
   }
 
   return (
-    <section className="section contact-section" id="contact">
+    <section className="home-section contact-section" id="contact" aria-labelledby="contact-title">
       <div className="container contact-shell">
-        <Reveal>
-          <div className="contact-intro">
-            <p className="eyebrow">Contact</p>
-            <h2>Let’s build something worth shipping</h2>
-            <p className="contact-lede">
-              Tell me about the product, timeline, and constraints. Prefer a quick chat? Reach out
-              directly by email, WhatsApp, or socials.
-            </p>
+        <div className="contact-intro">
+          <p className="mono-label"><span>07</span> Contact</p>
+          <h2 id="contact-title">Tell me what you’re building</h2>
+          <p className="contact-lede">
+            I work remotely with teams worldwide. Tell me what you need built, who it serves, and when you want to start. You can also reach me by email or WhatsApp.
+          </p>
 
-            <div className="contact-direct">
-              {email ? (
-                <a className="contact-direct-link" href={`mailto:${email}`}>
-                  <span>Email</span>
-                  <strong>{email}</strong>
-                </a>
-              ) : null}
-              {waHref ? (
-                <a className="contact-direct-link" href={waHref} target="_blank" rel="noopener noreferrer">
-                  <span>WhatsApp</span>
-                  <strong>{whatsapp || phone}</strong>
-                </a>
-              ) : null}
-              {location ? (
-                <div className="contact-direct-link static">
-                  <span>Based in</span>
-                  <strong>{location}</strong>
-                </div>
-              ) : null}
-            </div>
-
-            {social.length ? (
-              <div className="contact-social">
-                {social.map((s) => (
-                  <a
-                    key={s.url}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-social-btn"
-                    aria-label={s.name}
-                  >
-                    <SocialGlyph name={s.name} />
-                    <span>{s.name}</span>
-                  </a>
-                ))}
+          <div className="contact-direct">
+            {email ? (
+              <a className="contact-direct-link" href={`mailto:${email}`}>
+                <span>Email</span>
+                <strong>{email}</strong>
+              </a>
+            ) : null}
+            {waHref ? (
+              <a className="contact-direct-link" href={waHref} target="_blank" rel="noopener noreferrer">
+                <span>WhatsApp</span>
+                <strong>{whatsapp || phone}</strong>
+              </a>
+            ) : null}
+            {location ? (
+              <div className="contact-direct-link static">
+                <span>Based in</span>
+                <strong>{location}</strong>
               </div>
             ) : null}
           </div>
-        </Reveal>
 
-        <Reveal delay={0.08}>
-          <form className="contact-form" onSubmit={onSubmit}>
-            <div className="contact-form-row">
-              <label>
-                Name
-                <input name="name" required minLength={2} placeholder="Your name" autoComplete="name" />
-              </label>
-              <label>
-                Email
-                <input name="email" type="email" required placeholder="you@company.com" autoComplete="email" />
-              </label>
+          {social.length ? (
+            <div className="contact-social">
+              {social.map((s) => (
+                <a
+                  key={s.url}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-social-btn"
+                  aria-label={s.name}
+                >
+                  <span>{s.name}</span>
+                </a>
+              ))}
             </div>
+          ) : null}
+          <TimeZoneHelper />
+        </div>
+
+        <form className="contact-form" onSubmit={onSubmit}>
+          <div className="contact-form-row">
             <label>
-              Focus
-              <select name="platform" defaultValue="web">
-                <option value="web">Web Development</option>
-                <option value="full_stack">Full Stack</option>
-                <option value="mobile">Mobile App</option>
-                <option value="flutter">Flutter</option>
-                <option value="android">Android</option>
-              </select>
+              Name
+              <input name="name" required minLength={2} placeholder="Your name" autoComplete="name" />
             </label>
             <label>
-              Project details
-              <textarea
-                name="message"
-                required
-                minLength={10}
-                rows={5}
-                placeholder="Goals, timeline, and what success looks like…"
-              />
+              Email
+              <input name="email" type="email" required placeholder="you@company.com" autoComplete="email" />
             </label>
-            <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
-            <button className="btn contact-submit" type="submit" disabled={busy}>
-              {busy ? "Sending…" : "Send message"}
-            </button>
-            {msg ? <div className={`notice ${msg.type === "err" ? "error" : ""}`}>{msg.text}</div> : null}
-          </form>
-        </Reveal>
+          </div>
+          <label>
+            Focus
+            <select name="platform" defaultValue="web">
+              <option value="web">Web Development</option>
+              <option value="full_stack">Full Stack</option>
+              <option value="mobile">Mobile App</option>
+              <option value="flutter">Flutter</option>
+              <option value="android">Android</option>
+            </select>
+          </label>
+          <label>
+            Project details
+            <textarea
+              name="message"
+              required
+              minLength={10}
+              rows={5}
+              placeholder="Goals, timeline, and what success looks like…"
+            />
+          </label>
+          <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
+          <button className="btn contact-submit" type="submit" disabled={busy}>
+            {busy ? "Sending…" : "Send message"}
+          </button>
+          {msg ? <div className={`notice ${msg.type === "err" ? "error" : ""}`}>{msg.text}</div> : null}
+        </form>
       </div>
     </section>
   );

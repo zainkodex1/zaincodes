@@ -1,72 +1,37 @@
-"use client";
+type Category = { id: number; title: string; skills: Array<{ id: number; name: string }> };
 
-import Link from "next/link";
-import { TechIcon } from "@/components/brand/TechIcon";
-import { Reveal } from "@/components/motion/Reveal";
+const groups = [
+  { name: "Mobile", tools: ["Kotlin", "Hilt", "Retrofit", "Room", "Media3", "WorkManager", "Flutter", "Dart", "Riverpod", "Provider", "Dio"] },
+  { name: "Full-stack", tools: ["Node.js", "Next.js", "TypeScript", "Postgres", "Prisma / Drizzle", "Cloudflare Workers / D1", "Firebase", "Stripe", "Twilio"] },
+  { name: "Practice", tools: ["Git", "CI/CD", "Agile", "Play Store publishing"] },
+];
 
-type Skill = { id: number; name: string; level?: number; color?: string | null };
-type Category = { id: number; title: string; icon?: string | null; skills: Skill[] };
-
-const DISPLAY_LABEL: Record<string, string> = {
-  "Mobile Application Engineering": "Mobile",
-  "Web & Admin Portals": "Web & full-stack",
-  "Backend & Mobile APIs": "Backend & APIs",
-  "Developer Tools & AI": "Tools & AI",
-};
-
-const RELATED: Record<string, { label: string; href: string }> = {
-  "Mobile Application Engineering": { label: "Android & Flutter work", href: "/projects" },
-  "Web & Admin Portals": { label: "Web case studies", href: "/projects" },
-  "Backend & Mobile APIs": { label: "Full-stack systems", href: "/services/full-stack-development" },
-  "Developer Tools & AI": { label: "Custom software", href: "/services/custom-software-development" },
-};
-
-function labelFor(title: string) {
-  return DISPLAY_LABEL[title] || title;
-}
+const superseded = new Set([
+  "Android (Kotlin)", "Flutter & Dart", "Android (Java)", "Java Spring Boot", "Firebase & Push Notifications",
+  "Node.js / Express", "React & Next.js", "WordPress", "HTML5 / CSS3 / JS",
+  "VS Code & Cursor AI", "Git & GitHub", "Android Studio & Gradle",
+]);
+const core = new Set(groups.flatMap((group) => group.tools.map((tool) => tool.toLowerCase())));
 
 export function SkillsShowcase({ categories }: { categories: Category[] }) {
-  if (!categories.length) return null;
+  const additional = [...new Set(categories.flatMap((category) => category.skills.map((skill) => skill.name.trim())))]
+    .filter((tool) => tool && !core.has(tool.toLowerCase()) && !superseded.has(tool));
+  const stack = additional.length ? [...groups, { name: "Also in my toolkit", tools: additional }] : groups;
 
   return (
-    <section className="section skills-section" id="skills">
-      <div className="container">
-        <Reveal>
-          <div className="section-intro skills-intro">
-            <p className="eyebrow">Expertise</p>
-            <h2>Technology in production</h2>
-            <p>Grouped by how it ships — no percentage bars, only tools used on real projects.</p>
-          </div>
-        </Reveal>
-
-        <div className="skills-editorial">
-          {categories.map((cat, i) => {
-            const related = RELATED[cat.title];
-            return (
-              <Reveal key={cat.id} delay={i * 0.04}>
-                <div className="skills-lane">
-                  <div className="skills-lane-head">
-                    <h3>{labelFor(cat.title)}</h3>
-                    {related ? (
-                      <Link className="skills-related" href={related.href}>
-                        {related.label}
-                      </Link>
-                    ) : null}
-                  </div>
-                  <ul className="skills-items">
-                    {cat.skills.map((s) => (
-                      <li key={s.id} className="skill-item" title={s.name}>
-                        <span className="skill-icon-wrap">
-                          <TechIcon name={s.name} size={16} />
-                        </span>
-                        <span className="skill-name">{s.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            );
-          })}
+    <section className="home-section stack-section" id="skills" aria-labelledby="stack-title">
+      <div className="container home-split">
+        <div className="home-section-head">
+          <p className="mono-label"><span>04</span> Stack</p>
+          <h2 id="stack-title">Tools I use</h2>
+        </div>
+        <div className="stack-groups">
+          {stack.map(({ name, tools }) => (
+            <section key={name} className="stack-group">
+              <h3>{name}</h3>
+              <ul>{tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+            </section>
+          ))}
         </div>
       </div>
     </section>

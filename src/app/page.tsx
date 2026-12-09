@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AboutSection } from "@/components/AboutSection";
 import { ContactSection } from "@/components/ContactSection";
 import { HeroStage } from "@/components/HeroStage";
+import { HowIWork } from "@/components/HowIWork";
 import { JourneySection } from "@/components/JourneySection";
 import { ServicesShowcase } from "@/components/ServicesShowcase";
 import { SkillsShowcase } from "@/components/SkillsShowcase";
@@ -41,26 +42,28 @@ export default async function HomePage() {
   }
   const hero = content.hero;
   const about = content.about;
+  const linkedin = content.social.find((profile) =>
+    profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
+  )?.url;
 
   return (
-    <main>
+    <main className="portfolio-home">
       <HeroStage
         badge={hero?.badge}
         badgeEnabled={hero?.badgeEnabled == null ? true : Number(hero.badgeEnabled) !== 0}
-        greeting={hero?.greeting}
-        description={hero?.description}
         avatarUrl={hero?.avatarUrl}
+        linkedinUrl={linkedin}
       />
 
+      <WorkShowcase projects={projects} />
+      <JourneySection experience={content.experience || []} education={content.education || []} projects={projects} />
+      <HowIWork />
+      <SkillsShowcase categories={content.skills || []} />
+
       <AboutSection
-        introTitle={about?.introTitle}
         introText={about?.introText}
         location={about?.location || content.contact?.location}
-        experienceSummary={about?.experienceSummary}
-        educationSummary={about?.educationSummary}
         company={about?.company}
-        years={hero?.statYears}
-        productsShipped={hero?.statApps}
         hasResume={Boolean(content.resume)}
       />
 
@@ -69,17 +72,9 @@ export default async function HomePage() {
           slug: s.slug,
           title: s.title,
           summary: s.summary,
-          capabilities: s.capabilities || [],
           href: s.href || null,
-          sortOrder: s.sortOrder,
         }))}
       />
-
-      <WorkShowcase projects={projects} />
-
-      <SkillsShowcase categories={content.skills || []} />
-
-      <JourneySection experience={content.experience || []} education={content.education || []} />
 
       <ContactSection
         email={content.contact?.email}
