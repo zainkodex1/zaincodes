@@ -808,8 +808,8 @@ async function applySchema() {
   globalForDb.appliedSchemaVersion = SCHEMA_VERSION;
 }
 
-export async function ensureSchema() {
-  await ensurePostgresFromBindings();
+export async function ensureSchema({ resolveBindings = true } = {}) {
+  if (resolveBindings) await ensurePostgresFromBindings();
   if (globalForDb.appliedSchemaVersion === SCHEMA_VERSION && globalForDb.schemaReady) {
     await globalForDb.schemaReady;
     return;

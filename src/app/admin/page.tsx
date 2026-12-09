@@ -1179,7 +1179,7 @@ export default function AdminPage() {
                 </div>
                 <label>GitHub<input name="githubLink" defaultValue={editingProject.githubLink || ""} /></label>
                 <label>Live<input name="liveLink" defaultValue={editingProject.liveLink || ""} /></label>
-                <label>Play Store<input name="playStoreLink" defaultValue={editingProject.playStoreLink || ""} /></label>
+                <label>Store URL (Google Play or App Store)<input name="playStoreLink" defaultValue={editingProject.playStoreLink || ""} /></label>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
                   <button className="btn" disabled={busy}>
                     Save project

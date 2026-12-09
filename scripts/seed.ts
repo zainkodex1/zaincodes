@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { and, count, eq } from "drizzle-orm";
-import { ensureSchema, getDb } from "../src/db/client";
+import { drizzle } from "drizzle-orm/pglite";
+import { ensureSchema, getPGlite, useExternalPostgres as hasExternalPostgres } from "../src/db/client";
 import {
   aboutContent,
   contactContent,
@@ -19,6 +21,7 @@ import {
   users,
 } from "../src/db/schema";
 import { hashPassword } from "../src/lib/auth";
+import { isProjectLink } from "../src/lib/url";
 
 type PortfolioJson = {
   heroData: {
@@ -75,68 +78,81 @@ type PortfolioJson = {
   siteTheme?: string;
 };
 
-async function upsertSingletonHero(data: PortfolioJson["heroData"]) {
-  const db = getDb();
-  const existing = await db.select().from(heroContent).limit(1);
-  const values = {
-    badge: data.badge || "Available for Web, Full-Stack & Mobile Projects",
-    badgeEnabled: 1,
-    greeting: data.greeting,
-    title: data.title,
-    description: data.description,
-    avatarUrl: data.avatarUrl || "/Profile.webp",
-    statApps: data.statApps,
-    statYears: data.statYears,
-    statSatisfaction: data.statSatisfaction,
-    updatedAt: new Date(),
+function projectLinks(project: PortfolioJson["portfolioProjects"][number]) {
+  return {
+    playStoreLink: isProjectLink(project.playStoreLink) ? project.playStoreLink.trim() : null,
+    liveLink: isProjectLink(project.liveLink) ? project.liveLink.trim() : null,
+    githubLink: isProjectLink(project.githubLink, "githubLink") ? project.githubLink.trim() : null,
   };
-  if (existing[0]) {
-    await db.update(heroContent).set(values).where(eq(heroContent.id, existing[0].id));
-  } else {
-    await db.insert(heroContent).values(values);
-  }
 }
 
 async function main() {
-  const mode = (process.env.SEED_MODE || "upsert").toLowerCase();
+  if (hasExternalPostgres()) {
+    throw new Error("Seeding is local PGlite only. Unset DATABASE_URL before running this script.");
+  }
+
+  const { values, positionals } = parseArgs({
+    options: { "force-links": { type: "boolean" } },
+    allowPositionals: true,
+  });
+  const forceLinks = values["force-links"];
+  const slugs = [...new Set(positionals)];
+  if (Boolean(forceLinks) !== (slugs.length > 0)) {
+    throw new Error("Usage: npm run seed -- --force-links <slug> [<slug> ...]");
+  }
+
   const jsonPath =
     process.env.PORTFOLIO_JSON_PATH ||
-    path.resolve(process.cwd(), "..", "src", "data", "portfolioData.json");
+    path.resolve(__dirname, "..", "..", "src", "data", "portfolioData.json");
 
   if (!fs.existsSync(jsonPath)) {
     throw new Error(`portfolioData.json not found at ${jsonPath}`);
   }
 
   const data = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as PortfolioJson;
-  await ensureSchema();
-  const db = getDb();
+  const selectedProjects = slugs.map((slug) => {
+    const project = data.portfolioProjects.find((entry) => entry.slug === slug);
+    if (!project) throw new Error(`No seed project with slug "${slug}".`);
+    return project;
+  });
+  const local = getPGlite();
+  const db = drizzle(local);
+
+  if (forceLinks) {
+    await db.transaction(async (tx) => {
+      for (const project of selectedProjects) {
+        const [updated] = await tx
+          .update(projects)
+          .set(projectLinks(project))
+          .where(eq(projects.slug, project.slug))
+          .returning({ id: projects.id });
+        if (!updated) throw new Error(`No local project with slug "${project.slug}".`);
+      }
+    });
+    console.log(`Updated link fields for: ${slugs.join(", ")}`);
+    await local.close();
+    return;
+  }
+
+  // Initialize an empty local database without running migrations over existing CMS rows.
+  const { rows: [localSchema] } = await local.query<{ projects: string | null }>(
+    "SELECT to_regclass('public.projects') AS projects",
+  );
+  if (!localSchema.projects) await ensureSchema({ resolveBindings: false });
 
   const adminEmail = (process.env.ADMIN_BOOTSTRAP_EMAIL || "admin@zaincodes.local").toLowerCase();
-  const adminPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-  if (!adminPassword || adminPassword.length < 12) {
-    throw new Error("Set ADMIN_BOOTSTRAP_PASSWORD in web/.env.local (min 12 chars) before seeding.");
-  }
-
   const existingAdmins = await db.select().from(users).where(eq(users.email, adminEmail)).limit(1);
-  const passwordHash = await hashPassword(adminPassword);
   if (!existingAdmins.length) {
+    const adminPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD;
+    if (!adminPassword || adminPassword.length < 12) {
+      throw new Error("Set ADMIN_BOOTSTRAP_PASSWORD in web/.env.local (min 12 chars) to create the local admin.");
+    }
     await db.insert(users).values({
       email: adminEmail,
-      passwordHash,
+      passwordHash: await hashPassword(adminPassword),
       role: "admin",
-    });
+    }).onConflictDoNothing({ target: users.email });
     console.log(`Created admin user: ${adminEmail}`);
-  } else {
-    await db
-      .update(users)
-      .set({ passwordHash, updatedAt: new Date() })
-      .where(eq(users.email, adminEmail));
-    console.log(`Synced admin password from .env.local for ${adminEmail}`);
-  }
-
-  if (mode === "fresh") {
-    console.warn("SEED_MODE=fresh requested — refusing destructive wipe in Phase 2 safety mode.");
-    console.warn("Use upsert (default) to safely refresh content without deleting data.");
   }
 
   // Site settings singleton
@@ -150,13 +166,25 @@ async function main() {
     resumeLink: data.resumeLink || "",
     updatedAt: new Date(),
   };
-  if (settingsRows[0]) {
-    await db.update(siteSettings).set(settingsValues).where(eq(siteSettings.id, settingsRows[0].id));
-  } else {
+  if (!settingsRows.length) {
     await db.insert(siteSettings).values(settingsValues);
   }
 
-  await upsertSingletonHero(data.heroData);
+  const heroRows = await db.select({ id: heroContent.id }).from(heroContent).limit(1);
+  if (!heroRows.length) {
+    const hero = data.heroData;
+    await db.insert(heroContent).values({
+      badge: hero.badge || "Available for Web, Full-Stack & Mobile Projects",
+      badgeEnabled: 1,
+      greeting: hero.greeting,
+      title: hero.title,
+      description: hero.description,
+      avatarUrl: hero.avatarUrl || "/Profile.webp",
+      statApps: hero.statApps,
+      statYears: hero.statYears,
+      statSatisfaction: hero.statSatisfaction,
+    });
+  }
 
   const aboutRows = await db.select().from(aboutContent).limit(1);
   const aboutValues = {
@@ -172,9 +200,7 @@ async function main() {
     techStack: data.aboutData.techStack || [],
     updatedAt: new Date(),
   };
-  if (aboutRows[0]) {
-    await db.update(aboutContent).set(aboutValues).where(eq(aboutContent.id, aboutRows[0].id));
-  } else {
+  if (!aboutRows.length) {
     await db.insert(aboutContent).values(aboutValues);
   }
 
@@ -185,13 +211,11 @@ async function main() {
     location: data.contactData.location,
     updatedAt: new Date(),
   };
-  if (contactRows[0]) {
-    await db.update(contactContent).set(contactValues).where(eq(contactContent.id, contactRows[0].id));
-  } else {
+  if (!contactRows.length) {
     await db.insert(contactContent).values(contactValues);
   }
 
-  // Experience / education structured from summaries (idempotent replace of seed-owned rows)
+  // Bootstrap experience and education from summaries when the tables are empty.
   const [{ value: expCount }] = await db.select({ value: count() }).from(experienceEntries);
   if (expCount === 0 && data.aboutData.experience) {
     await db.insert(experienceEntries).values({
@@ -212,7 +236,7 @@ async function main() {
     });
   }
 
-  // Social: replace only when empty to avoid wiping admin edits later
+  // Bootstrap social links only when the table is empty.
   const [{ value: socialCount }] = await db.select({ value: count() }).from(socialLinks);
   if (socialCount === 0 && data.socialLinks?.length) {
     await db.insert(socialLinks).values(
@@ -247,7 +271,7 @@ async function main() {
     }
   }
 
-  // SEO service pages — upsert published (canonical copy also in services-content.ts)
+  // Bootstrap missing services (canonical copy also in services-content.ts).
   const defaultServices = [
     {
       slug: "web-development",
@@ -300,7 +324,6 @@ async function main() {
     },
   ];
   for (const [idx, svc] of defaultServices.entries()) {
-    const existing = await db.select().from(services).where(eq(services.slug, svc.slug)).limit(1);
     const values = {
       title: svc.title,
       summary: svc.summary,
@@ -311,14 +334,12 @@ async function main() {
       sortOrder: idx,
       updatedAt: new Date(),
     };
-    if (existing[0]) {
-      await db.update(services).set(values).where(eq(services.id, existing[0].id));
-    } else {
-      await db.insert(services).values({ slug: svc.slug, ...values });
-    }
+    await db.insert(services).values({ slug: svc.slug, ...values })
+      .onConflictDoNothing({ target: services.slug });
   }
 
-  // Projects upsert by slug — preserve every case-study field
+  // Insert each new project and its media and SEO together.
+  let insertedProjects = 0;
   for (const [idx, project] of data.portfolioProjects.entries()) {
     const looksClient = /skans|institute|client|company|store|campus|insight/i.test(
       `${project.title} ${project.description || ""}`,
@@ -340,69 +361,54 @@ async function main() {
       coverUrl: project.image || project.thumbnail,
       thumbnailUrl: project.thumbnail || project.image,
       videoUrl: project.videoUrl || null,
-      playStoreLink: project.playStoreLink || null,
-      liveLink: project.liveLink || null,
-      githubLink: project.githubLink || null,
+      ...projectLinks(project),
       status: "published" as const,
       sortOrder: idx,
       updatedAt: new Date(),
     };
 
-    const existing = await db.select().from(projects).where(eq(projects.slug, project.slug)).limit(1);
-    let projectId: number;
-    if (existing[0]) {
-      await db.update(projects).set(payload).where(eq(projects.id, existing[0].id));
-      projectId = existing[0].id;
-      await db.delete(projectImages).where(eq(projectImages.projectId, projectId));
-    } else {
-      const [inserted] = await db.insert(projects).values(payload).returning();
-      projectId = inserted.id;
-    }
+    const inserted = await db.transaction(async (tx) => {
+      const [row] = await tx.insert(projects).values(payload)
+        .onConflictDoNothing({ target: projects.slug })
+        .returning({ id: projects.id });
+      if (!row) return false;
 
-    const shots = Array.isArray(project.screenshots) ? project.screenshots : [];
-    const imageUrls = [project.thumbnail || project.image, project.image, ...shots].filter(
-      (u, i, arr): u is string => Boolean(u) && arr.indexOf(u) === i,
-    );
-    if (imageUrls.length) {
-      await db.insert(projectImages).values(
-        imageUrls.map((url, imageIdx) => ({
-          projectId,
-          url,
-          alt: `${project.title} screenshot ${imageIdx + 1}`,
-          sortOrder: imageIdx,
-          isCover: imageIdx === 0,
-        })),
+      const shots = Array.isArray(project.screenshots) ? project.screenshots : [];
+      const imageUrls = [project.thumbnail || project.image, project.image, ...shots].filter(
+        (u, i, arr): u is string => Boolean(u) && arr.indexOf(u) === i,
       );
-    }
+      if (imageUrls.length) {
+        await tx.insert(projectImages).values(
+          imageUrls.map((url, imageIdx) => ({
+            projectId: row.id,
+            url,
+            alt: `${project.title} screenshot ${imageIdx + 1}`,
+            sortOrder: imageIdx,
+            isCover: imageIdx === 0,
+          })),
+        );
+      }
 
-    const seoExisting = await db
-      .select()
-      .from(seoEntries)
-      .where(and(eq(seoEntries.entityType, "project"), eq(seoEntries.entityKey, project.slug)))
-      .limit(1);
-    const seoValues = {
-      entityType: "project",
-      entityKey: project.slug,
-      title: `${project.title} | ZainCodes Case Study`,
-      description: project.description || project.longDescription || "",
-      canonicalUrl: `/portfolio/${project.slug}`,
-      ogImageUrl: project.image || project.thumbnail || null,
-      updatedAt: new Date(),
-    };
-    if (seoExisting[0]) {
-      await db.update(seoEntries).set(seoValues).where(eq(seoEntries.id, seoExisting[0].id));
-    } else {
-      await db.insert(seoEntries).values(seoValues);
-    }
+      const [existingSeo] = await tx.select({ id: seoEntries.id }).from(seoEntries)
+        .where(and(eq(seoEntries.entityType, "project"), eq(seoEntries.entityKey, project.slug)))
+        .limit(1);
+      if (!existingSeo) {
+        await tx.insert(seoEntries).values({
+          entityType: "project",
+          entityKey: project.slug,
+          title: `${project.title} | ZainCodes Case Study`,
+          description: project.description || project.longDescription || "",
+          canonicalUrl: `/portfolio/${project.slug}`,
+          ogImageUrl: project.image || project.thumbnail || null,
+        });
+      }
+      return true;
+    });
+    if (inserted) insertedProjects += 1;
   }
 
-  const [{ value: projectCount }] = await db.select({ value: count() }).from(projects);
-  if (projectCount < 8) {
-    throw new Error(`Seed integrity failed: expected >= 8 projects, found ${projectCount}`);
-  }
-
-  console.log(`Upserted portfolio content. Projects in DB: ${projectCount}`);
-  console.log("Seed mode: upsert (safe/repeatable). No GitHub token used.");
+  console.log(`Inserted ${insertedProjects} missing projects into local PGlite.`);
+  await local.close();
 }
 
 main().catch((err) => {
