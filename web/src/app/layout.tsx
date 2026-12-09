@@ -7,6 +7,9 @@ import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+import "./portfolio-utilities.css";
+import "./project-cover.css";
+import "./portfolio.css";
 
 const display = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument", weight: "400" });
 const body = Geist({ subsets: ["latin"], variable: "--font-geist" });

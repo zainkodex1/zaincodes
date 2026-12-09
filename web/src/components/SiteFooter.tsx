@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { SERVICE_ORDER, getService } from "@/lib/services-content";
 
 type Props = {
@@ -24,7 +25,7 @@ export function SiteFooter({ blurb, email, whatsapp, social = [], hasResume }: P
     <footer className="site-footer">
       <div className="container footer-top">
         <div className="footer-brand-block">
-          <Link href="/" className="site-wordmark">Zain<span>Codes</span></Link>
+          <BrandLogo size="sm" />
           <p>{footerCopy || "Full-stack development, native Android, and Flutter."}</p>
         </div>
         <nav aria-label="Footer navigation">

@@ -109,8 +109,11 @@ export function ContactSection({
           <TimeZoneHelper />
         </div>
 
-        <form className="contact-form" onSubmit={onSubmit}>
-          <div className="contact-form-row">
+        <form className="contact-form tw:grid tw:self-start tw:gap-4" aria-labelledby="inquiry-title" onSubmit={onSubmit}>
+          <div className="contact-form-header">
+            <h3 id="inquiry-title">Project inquiry</h3>
+          </div>
+          <div className="contact-form-row tw:grid tw:gap-4">
             <label>
               Name
               <input name="name" required minLength={2} placeholder="Your name" autoComplete="name" />
