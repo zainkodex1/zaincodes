@@ -16,14 +16,16 @@ export function HeroStage({
     <section className="home-hero container" aria-labelledby="hero-title">
       <div className="home-hero-copy">
         <p className="hero-name">Zain Saeed</p>
-        <h1 id="hero-title">Full-Stack Developer, Android &amp; mobile specialist</h1>
+        <h1 id="hero-title">
+          <span>Full-Stack Developer,</span>{" "}
+          <span>Android &amp; mobile specialist</span>
+        </h1>
         <p className="home-hero-lead">
           I build with Kotlin, Flutter and Node.js, with apps shipped to Google Play and the App Store and 10,000+ downloads for Campus Insight II.
         </p>
         <div className="home-actions tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">
           <Link className="btn" href="#work">View selected work <span aria-hidden>↘</span></Link>
           <Link className="btn btn-secondary" href="#contact">Hire me</Link>
-          {linkedinUrl ? <a className="text-link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden>↗</span></a> : null}
         </div>
       </div>
       <aside className="hero-margin" aria-label="Portrait and location">
@@ -34,6 +36,11 @@ export function HeroStage({
           <span>Remote, worldwide</span>
           {badgeEnabled && badge?.trim() ? <span className="hero-availability"><i aria-hidden />{badge.trim()}</span> : null}
         </div>
+        {linkedinUrl ? (
+          <a className="hero-profile-link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">
+            LinkedIn <span aria-hidden>↗</span>
+          </a>
+        ) : null}
       </aside>
       <ul className="proof-strip tw:tabular-nums" aria-label="Career highlights">
         <li><strong>10,000+</strong><span>Google Play downloads for Campus Insight II</span></li>
