@@ -14,6 +14,8 @@ h3, h4 { font-size: var(--type-subhead); }
 .brand-logo-codes { font-weight: inherit; }
 .brand-logo-sm .brand-logo-mark { height: 32px; width: 32px; }
 .site-header { background: var(--bg-elevated); }
+.nav-links a { min-width: var(--btn-h-sm); }
+.nav-links:not(.open) > a { justify-content: center; }
 .nav-links .nav-social { display: none; }
 .nav-links .nav-resume { min-height: var(--btn-h-sm); margin-block: var(--space-1); padding-inline: var(--space-3); }
 .nav-links .nav-resume:hover { color: var(--fg); text-decoration: none; }
