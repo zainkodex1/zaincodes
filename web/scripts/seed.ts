@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { ensureSchema, getPGlite, useExternalPostgres as hasExternalPostgres } from "../src/db/client";
 import {
@@ -11,6 +11,8 @@ import {
   experienceEntries,
   heroContent,
   projectImages,
+  projectTypeLinks,
+  projectTypes,
   projects,
   seoEntries,
   services,
@@ -21,7 +23,35 @@ import {
   users,
 } from "../src/db/schema";
 import { hashPassword } from "../src/lib/auth";
+import { canonicalizeTypeSlug } from "../src/lib/project-taxonomy";
 import { isProjectLink } from "../src/lib/url";
+
+type SeedProject = {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  typeSlugs?: string[];
+  workContext?: "client" | "personal" | "unassigned";
+  status?: "published" | "draft";
+  isFeatured?: boolean;
+  sortOrder?: number;
+  image?: string;
+  thumbnail?: string;
+  description?: string;
+  longDescription?: string;
+  problem?: string;
+  solution?: string;
+  architecture?: string;
+  technologies?: string[];
+  features?: string[];
+  highlights?: string[];
+  screenshots?: string[];
+  playStoreLink?: string;
+  githubLink?: string;
+  liveLink?: string;
+  videoUrl?: string;
+};
 
 type PortfolioJson = {
   heroData: {
@@ -53,32 +83,14 @@ type PortfolioJson = {
   }>;
   contactData: { email: string; phone: string; location: string };
   socialLinks: Array<{ name: string; icon?: string; url: string }>;
-  portfolioProjects: Array<{
-    id: number;
-    slug: string;
-    title: string;
-    category: string;
-    image?: string;
-    thumbnail?: string;
-    description?: string;
-    longDescription?: string;
-    problem?: string;
-    solution?: string;
-    architecture?: string;
-    technologies?: string[];
-    features?: string[];
-    highlights?: string[];
-    screenshots?: string[];
-    playStoreLink?: string;
-    githubLink?: string;
-    liveLink?: string;
-    videoUrl?: string;
-  }>;
+  portfolioProjects: SeedProject[];
+  /** Next.js CMS entries, including drafts that the legacy CRA cannot hide. */
+  cmsProjects?: SeedProject[];
   resumeLink?: string;
   siteTheme?: string;
 };
 
-function projectLinks(project: PortfolioJson["portfolioProjects"][number]) {
+function projectLinks(project: SeedProject) {
   return {
     playStoreLink: isProjectLink(project.playStoreLink) ? project.playStoreLink.trim() : null,
     liveLink: isProjectLink(project.liveLink) ? project.liveLink.trim() : null,
@@ -110,8 +122,9 @@ async function main() {
   }
 
   const data = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as PortfolioJson;
+  const seedProjects = [...data.portfolioProjects, ...(data.cmsProjects ?? [])];
   const selectedProjects = slugs.map((slug) => {
-    const project = data.portfolioProjects.find((entry) => entry.slug === slug);
+    const project = seedProjects.find((entry) => entry.slug === slug);
     if (!project) throw new Error(`No seed project with slug "${slug}".`);
     return project;
   });
@@ -338,18 +351,22 @@ async function main() {
       .onConflictDoNothing({ target: services.slug });
   }
 
-  // Insert each new project and its media and SEO together.
+  // Insert each new project with its type assignments, media, and SEO.
   let insertedProjects = 0;
-  for (const [idx, project] of data.portfolioProjects.entries()) {
+  for (const [idx, project] of seedProjects.entries()) {
     const looksClient = /skans|institute|client|company|store|campus|insight/i.test(
       `${project.title} ${project.description || ""}`,
     );
+    const workContext = project.workContext ?? (looksClient ? "client" : "personal");
+    const typeSlugs = [...new Set(project.typeSlugs?.map(canonicalizeTypeSlug).filter(Boolean))];
+    const status = project.status ?? "published";
     const payload = {
       legacyId: project.id,
       slug: project.slug,
       title: project.title,
-      category: project.category,
-      workContext: (looksClient ? "client" : "personal") as "client" | "personal",
+      category: typeSlugs[0] ?? project.category,
+      workContext,
+      needsGroupReview: Number(workContext === "unassigned"),
       description: project.description,
       longDescription: project.longDescription,
       problem: project.problem,
@@ -362,8 +379,9 @@ async function main() {
       thumbnailUrl: project.thumbnail || project.image,
       videoUrl: project.videoUrl || null,
       ...projectLinks(project),
-      status: "published" as const,
-      sortOrder: idx,
+      status,
+      isFeatured: Number(status === "published" && Boolean(project.isFeatured)),
+      sortOrder: project.sortOrder ?? idx,
       updatedAt: new Date(),
     };
 
@@ -372,6 +390,17 @@ async function main() {
         .onConflictDoNothing({ target: projects.slug })
         .returning({ id: projects.id });
       if (!row) return false;
+
+      if (typeSlugs.length) {
+        const catalog = await tx.select({ id: projectTypes.id, slug: projectTypes.slug }).from(projectTypes)
+          .where(inArray(projectTypes.slug, typeSlugs));
+        const typeIds = new Map(catalog.map((type) => [type.slug, type.id]));
+        await tx.insert(projectTypeLinks).values(typeSlugs.map((slug, sortOrder) => {
+          const typeId = typeIds.get(slug);
+          if (typeId == null) throw new Error(`Unknown project type "${slug}" for "${project.slug}".`);
+          return { projectId: row.id, typeId, sortOrder };
+        }));
+      }
 
       const shots = Array.isArray(project.screenshots) ? project.screenshots : [];
       const imageUrls = [project.thumbnail || project.image, project.image, ...shots].filter(

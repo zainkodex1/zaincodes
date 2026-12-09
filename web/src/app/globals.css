@@ -1370,27 +1370,32 @@ html[data-theme="light"] .svc-stage {
 .pbanner-placeholder {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.55rem;
-  padding: 1.25rem;
-  text-align: center;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 30%, color-mix(in srgb, var(--accent-cyan) 14%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--bg-elevated), var(--bg-soft));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: clamp(0.65rem, 3vw, 1.5rem);
+  background: #0f0f0e;
+  color: #f3f0e8;
 }
+html[data-theme="light"] .pbanner-placeholder { background: #f3f0e8; color: #121212; }
 .pbanner-placeholder strong {
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  letter-spacing: -0.02em;
+  font-family: Georgia, serif;
+  font-size: clamp(1.2rem, 3vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
+.pbanner-sm .pbanner-placeholder strong { font-size: clamp(1rem, 2vw, 1.65rem); }
 .pbanner-placeholder span {
-  color: var(--muted);
-  font-size: 0.78rem;
+  align-self: stretch;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.35rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 700;
 }
 .pbanner-play {
   position: absolute;
@@ -2257,6 +2262,14 @@ html[data-theme="light"] .case-meta-card {
 .case-main { display: grid; gap: 1.6rem; }
 .case-block h2 { font-size: 1.28rem; margin-bottom: 0.6rem; }
 .case-prose { font-size: 1.02rem; line-height: 1.75; white-space: pre-wrap; max-width: 62ch; }
+.case-overview-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 45px;
+  margin-top: 0.35rem;
+  color: var(--fg);
+  text-decoration: underline;
+}
 .case-list { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.45rem; color: var(--muted); }
 .case-list.compact { padding-left: 1rem; font-size: 0.95rem; }
 .case-aside { display: grid; gap: 0.85rem; position: sticky; top: calc(var(--header-h) + 1rem); }
