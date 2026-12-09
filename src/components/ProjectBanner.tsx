@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { parseVideoUrl } from "@/lib/media";
 import { resolveCategory } from "@/lib/project-taxonomy";
 import {
@@ -18,6 +18,7 @@ type Props = ShowcaseProject & {
   size?: "sm" | "md" | "lg";
   interactive?: boolean;
   className?: string;
+  fallback?: ReactNode;
 };
 
 export function ProjectBanner({
@@ -38,6 +39,7 @@ export function ProjectBanner({
   size = "md",
   interactive = true,
   className = "",
+  fallback,
 }: Props) {
   const mode = normalizeShowcaseMode(showcaseMode);
   const fit = normalizeImageFit(imageFit);
@@ -170,7 +172,7 @@ export function ProjectBanner({
                     onError={() => poster && setBroken((b) => ({ ...b, [poster]: true }))}
                   />
                 ) : (
-                  <Placeholder title={title} category={category} />
+                  fallback ?? <Placeholder title={title} category={category} />
                 )}
                 <button
                   type="button"
@@ -197,7 +199,7 @@ export function ProjectBanner({
               onError={() => setBroken((b) => ({ ...b, [activeOk]: true }))}
             />
           ) : (
-            <Placeholder title={title} category={category} />
+            fallback ?? <Placeholder title={title} category={category} />
           )}
         </div>
 

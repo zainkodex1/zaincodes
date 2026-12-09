@@ -12,13 +12,13 @@ export function AboutSection({ introText, company, location, hasResume }: {
 
   return (
     <section className="home-section" id="about" aria-labelledby="about-title">
-      <div className="container home-split">
+      <div className="container about-pull">
         <div className="home-section-head">
           <p className="mono-label"><span>05</span> About</p>
           <h2 id="about-title">From the interface to the API</h2>
         </div>
         <div className="home-section-copy">
-          <p>{cmsBio || bio}</p>
+          <p className="about-pullquote">{cmsBio || bio}</p>
           <p>I’ve shipped apps for learners, hotel teams, and people using healthcare and payment services. I have a BSc in Computer Science from Superior University.</p>
           <dl className="about-facts">
             <div><dt className="mono-label">Based in</dt><dd>{location || "Lahore, Pakistan"}</dd></div>

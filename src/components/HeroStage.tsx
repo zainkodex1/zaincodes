@@ -35,6 +35,12 @@ export function HeroStage({
           {badgeEnabled && badge?.trim() ? <span className="hero-availability"><i aria-hidden />{badge.trim()}</span> : null}
         </div>
       </aside>
+      <ul className="proof-strip" aria-label="Career highlights">
+        <li><strong>10,000+</strong><span>Google Play downloads for Campus Insight II</span></li>
+        <li><strong>4+</strong><span>years shipping production apps</span></li>
+        <li><strong>Android · Flutter · Node.js · Next.js</strong><span>Core stack</span></li>
+        <li><strong>Remote</strong><span>Working with teams worldwide</span></li>
+      </ul>
     </section>
   );
 }
