@@ -27,22 +27,21 @@ export function BrandLogo({
   const s = sizes[size];
   const inner = (
     <span className={`brand-logo brand-logo-${size} ${className}`.trim()}>
-      <img
-        src="/brand/zaincodes-icon-dark.svg"
-        alt=""
+      <svg
+        className="brand-logo-mark"
+        viewBox="70 130 372 252"
         width={s.icon * 1.42}
         height={s.icon}
-        className="brand-logo-mark brand-logo-mark-dark"
-        decoding="async"
-      />
-      <img
-        src="/brand/zaincodes-icon-light.svg"
-        alt=""
-        width={s.icon * 1.42}
-        height={s.icon}
-        className="brand-logo-mark brand-logo-mark-light"
-        decoding="async"
-      />
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path className="brand-bracket-start" d="M182 150 100 256 182 362" strokeWidth="32" />
+        <path className="brand-bracket-end" d="m330 150 82 106-82 106" strokeWidth="32" />
+        <path d="M216 196h80L216 316h80" stroke="currentColor" strokeWidth="30" />
+      </svg>
       {showText ? (
         <span className="brand-logo-word" style={{ fontSize: s.text }}>
           <span className="brand-logo-zain">Zain</span>

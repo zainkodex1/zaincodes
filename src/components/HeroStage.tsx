@@ -20,7 +20,7 @@ export function HeroStage({
         <p className="home-hero-lead">
           I build with Kotlin, Flutter and Node.js, with apps shipped to Google Play and the App Store and 10,000+ downloads for Campus Insight II.
         </p>
-        <div className="home-actions">
+        <div className="home-actions tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">
           <Link className="btn" href="#work">View selected work <span aria-hidden>↘</span></Link>
           <Link className="btn btn-secondary" href="#contact">Hire me</Link>
           {linkedinUrl ? <a className="text-link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden>↗</span></a> : null}
@@ -35,7 +35,7 @@ export function HeroStage({
           {badgeEnabled && badge?.trim() ? <span className="hero-availability"><i aria-hidden />{badge.trim()}</span> : null}
         </div>
       </aside>
-      <ul className="proof-strip" aria-label="Career highlights">
+      <ul className="proof-strip tw:tabular-nums" aria-label="Career highlights">
         <li><strong>10,000+</strong><span>Google Play downloads for Campus Insight II</span></li>
         <li><strong>4+</strong><span>years shipping production apps</span></li>
         <li><strong>Android · Flutter · Node.js · Next.js</strong><span>Core stack</span></li>

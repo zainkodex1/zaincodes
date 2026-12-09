@@ -1,0 +1,102 @@
+/* Shared 4:3 media and stack blueprints. */
+.project-cover {
+  --cover-paper: #e9e1d2;
+  --cover-ink: #28241e;
+  --cover-line: #867b6b;
+  position: relative;
+  container: cover / inline-size;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+.project-cover .pbanner, .project-cover .pbanner-stage {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  background: var(--bg-elevated);
+}
+.pg-card .project-cover .pbanner-stage, .pg-media .project-cover .pbanner-stage, .case-hero-media .project-cover .pbanner-stage {
+  aspect-ratio: 4 / 3;
+  max-height: none;
+}
+.project-blueprint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(3px, 2cqw, 10px);
+  padding: clamp(6px, 3.5cqw, 24px);
+  background: var(--cover-paper);
+  color: var(--cover-ink);
+}
+.blueprint-tone-1 { --cover-paper: #e5ddd2; }
+.blueprint-tone-2 { --cover-paper: #dcdacc; }
+.blueprint-tone-3 { --cover-paper: #ece3d4; }
+html[data-theme="dark"] .project-cover, .home-work .project-cover {
+  --cover-paper: #2a261f;
+  --cover-ink: #f3eddf;
+  --cover-line: #8b7e67;
+}
+html[data-theme="dark"] .blueprint-tone-1, .home-work .blueprint-tone-1 { --cover-paper: #302a23; }
+html[data-theme="dark"] .blueprint-tone-2, .home-work .blueprint-tone-2 { --cover-paper: #292c25; }
+html[data-theme="dark"] .blueprint-tone-3, .home-work .blueprint-tone-3 { --cover-paper: #342b24; }
+.blueprint-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--cover-line);
+  padding-bottom: clamp(3px, 1.5cqw, 8px);
+}
+.project-blueprint .mono-label { color: inherit; font-size: 0.75rem; }
+.blueprint-number { font: 400 clamp(1.25rem, 11cqw, 4rem)/0.82 var(--font-display); }
+.project-cover-device { position: relative; min-height: 0; height: 100%; align-self: stretch; display: grid; place-items: center; }
+.project-cover-device svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--cover-line); stroke-width: 1; pointer-events: none; }
+.project-cover-device svg :is(path,rect) { vector-effect: non-scaling-stroke; }
+.project-cover-device .blueprint-phone { fill: var(--cover-paper); }
+.project-cover-device strong {
+  position: relative;
+  max-width: 68%;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font: 400 clamp(1rem, 8.4cqw, 3rem)/0.95 var(--font-display);
+}
+.project-cover-device.device-phone strong { max-width: 36%; font-size: clamp(1rem, 5.4cqw, 2rem); }
+.project-cover-device.device-both strong { margin-inline-end: 14%; }
+.blueprint-stack {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-self: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--cover-line);
+}
+.blueprint-stack li {
+  min-width: 0;
+  display: grid;
+  gap: 0.1em;
+  padding: clamp(2px, 1.15cqw, 7px) clamp(2px, 1cqw, 7px);
+  font: 400 0.75rem/1.13 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.blueprint-stack li + li { border-inline-start: 1px solid var(--cover-line); }
+.blueprint-stack li > span { text-transform: uppercase; }
+.blueprint-stack li > b { font-weight: 500; }
+@container cover (max-width: 340px) {
+  .blueprint-stack { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blueprint-stack li:nth-child(odd) { border-inline-start: 0; }
+  .blueprint-stack li:nth-child(n+3) { border-top: 1px solid var(--cover-line); }
+  .project-cover-device strong { font-size: 1rem; }
+}
+@container cover (max-width: 174px) {
+  .blueprint-stack li > span { display: none; }
+  .project-blueprint .mono-label { letter-spacing: normal; }
+}

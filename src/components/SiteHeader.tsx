@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const links = [
@@ -37,7 +38,7 @@ export function SiteHeader({ hasResume }: { hasResume: boolean }) {
       }
     }}>
       <div className="container nav-row">
-        <Link href="/" className="site-wordmark" aria-label="ZainCodes home">Zain<span>Codes</span></Link>
+        <BrandLogo size="sm" />
         <nav ref={nav} id="site-navigation" aria-label="Main navigation" className={`nav-links ${open ? "open" : ""}`}>
           {links.map(({ href, label }) => {
             const active = pathname === href;

@@ -24,7 +24,7 @@ export function AboutSection({ introText, company, location, hasResume }: {
             <div><dt className="mono-label">Based in</dt><dd>{location || "Lahore, Pakistan"}</dd></div>
             <div><dt className="mono-label">Currently at</dt><dd>{company?.split(",")[0] || "Kodex Technologies"}</dd></div>
           </dl>
-          <div className="home-actions">
+          <div className="home-actions tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">
             {hasResume ? <a className="text-link" href="/api/resume">Download resume <span aria-hidden>↗</span></a> : null}
             <Link className="text-link" href="#contact">Get in touch <span aria-hidden>↘</span></Link>
           </div>
