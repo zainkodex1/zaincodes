@@ -1,3 +1,13 @@
+export const SERVICE_ORDER = [
+  "android-development",
+  "flutter-development",
+  "full-stack-development",
+  "mobile-app-development",
+  "web-development",
+  "custom-software-development",
+  "desktop-application-development",
+] as const;
+
 export type ServicePage = {
   slug: string;
   title: string;

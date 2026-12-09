@@ -1,6 +1,4 @@
-"use client";
-
-import { Reveal } from "@/components/motion/Reveal";
+import Link from "next/link";
 
 type Experience = {
   id: number;
@@ -49,7 +47,7 @@ function responsibility(e: Experience) {
 
 function parseEducation(e: Education) {
   const degree = (e.degree || "").trim();
-  let raw = (e.school || "").trim();
+  const raw = (e.school || "").trim();
   let dates = [e.startDate, e.endDate].filter(Boolean).join(" – ");
   let location = "";
   let institution = raw;
@@ -111,79 +109,64 @@ function parseEducation(e: Education) {
 export function JourneySection({
   experience,
   education,
+  projects,
 }: {
   experience: Experience[];
   education: Education[];
+  projects: Array<{ slug: string; title: string }>;
 }) {
-  if (!experience.length && !education.length) return null;
+  const roles = experience.map((entry) => ({
+    key: `work-${entry.id}`,
+    title: entry.title === "Mobile Application Developer" && entry.company?.includes("Kodex Technologies")
+      ? "Full-Stack & Mobile Developer" : entry.title,
+    place: stripLocationFromCompany(entry.company, entry.location),
+    dates: dateLine(entry)?.replace(/\s*\(\d+\+ Years\)/i, ""),
+    summary: responsibility(entry),
+  }));
+  const degrees = education.map((entry) => {
+    const { degree, institution, dates, summary } = parseEducation(entry);
+    const seeded = institution.includes("Superior University") || entry.school.includes("Superior University");
+    return {
+      key: `study-${entry.id}`,
+      title: seeded && !entry.field ? "BSc Computer Science" : [degree, entry.field].filter(Boolean).join(" · "),
+      place: seeded ? "Superior University" : institution,
+      dates,
+      summary,
+    };
+  });
+  const records = [
+    ...(roles.length ? roles : [{ key: "role", title: "Full-Stack & Mobile Developer", place: "Kodex Technologies", dates: "Sep 2022 – Present", summary: null }]),
+    ...(degrees.length ? degrees : [{ key: "degree", title: "BSc Computer Science", place: "Superior University", dates: "2019 – 2023", summary: null }]),
+  ];
+  const projectNames = ["campus-insight-ii-skans", "foxtinn-hotel-operations", "foxtserve", "baby-sos-childcare"];
+  const milestones = projectNames.flatMap((slug) => projects.filter((project) => project.slug === slug));
 
   return (
-    <section className="section journey-section" id="experience">
-      <div className="container">
-        <Reveal>
-          <div className="journey-head">
-            <p className="eyebrow">Journey</p>
-            <h2>Experience & education</h2>
-          </div>
-        </Reveal>
-
-        <div className="journey-layout">
-          {experience.length ? (
-            <div className="journey-col">
-              <h3 className="journey-col-title">Experience</h3>
-              <ol className="timeline">
-                {experience.map((e, i) => {
-                  const company = stripLocationFromCompany(e.company, e.location);
-                  const dates = dateLine(e);
-                  const body = responsibility(e);
-                  return (
-                    <Reveal key={e.id} delay={i * 0.06}>
-                      <li className="timeline-item">
-                        <span className="timeline-marker" aria-hidden />
-                        <article className="timeline-card">
-                          <div className="timeline-top">
-                            <h4>{e.title}</h4>
-                            {dates ? <time>{dates}</time> : null}
-                          </div>
-                          <p className="timeline-org">
-                            {[company, e.location].filter(Boolean).join(" · ")}
-                          </p>
-                          {body ? <p className="timeline-body">{body}</p> : null}
-                        </article>
-                      </li>
-                    </Reveal>
-                  );
-                })}
-              </ol>
-            </div>
-          ) : null}
-
-          {education.length ? (
-            <div className="journey-col">
-              <h3 className="journey-col-title">Education</h3>
-              <ol className="timeline edu-timeline">
-                {education.map((e, i) => {
-                  const parsed = parseEducation(e);
-                  return (
-                    <Reveal key={e.id} delay={i * 0.06}>
-                      <li className="timeline-item">
-                        <span className="timeline-marker edu" aria-hidden />
-                        <article className="timeline-card">
-                          <div className="timeline-top">
-                            <h4>{parsed.degree}</h4>
-                            {parsed.dates ? <time>{parsed.dates}</time> : null}
-                          </div>
-                          <p className="timeline-org">
-                            {[parsed.institution, parsed.location].filter(Boolean).join(" · ")}
-                          </p>
-                          {parsed.field ? <p className="timeline-body">{parsed.field}</p> : null}
-                          {parsed.summary ? <p className="timeline-body">{parsed.summary}</p> : null}
-                        </article>
-                      </li>
-                    </Reveal>
-                  );
-                })}
-              </ol>
+    <section className="home-section experience-section" id="experience" aria-labelledby="experience-title">
+      <div className="container home-split">
+        <div className="home-section-head">
+          <p className="mono-label"><span>02</span> Timeline</p>
+          <h2 id="experience-title">Experience &amp; education</h2>
+        </div>
+        <div>
+          <ol className="resume-timeline">
+            {records.map((record) => (
+              <li key={record.key}>
+                <p className="mono-label">{record.dates}</p>
+                <div>
+                  <h3>{record.title}</h3>
+                  {record.place && record.place !== record.title ? <p>{record.place}</p> : null}
+                  {record.summary ? <p>{record.summary}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {milestones.length ? (
+            <div className="resume-milestones">
+              <h3>Project milestones</h3>
+              <ul>
+                {milestones.map((project) => <li key={project.slug}><Link className="text-link" href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></li>)}
+              </ul>
             </div>
           ) : null}
         </div>

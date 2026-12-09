@@ -4,14 +4,7 @@ import Link from "next/link";
 import { CategoryGlyph } from "@/components/brand/CategoryGlyph";
 import { ProjectBanner } from "@/components/ProjectBanner";
 import { Reveal } from "@/components/motion/Reveal";
-import {
-  WORK_CONTEXTS,
-  buildProjectsFilterHref,
-  buildShowcaseTree,
-  groupSlugForContext,
-  resolveCategory,
-  shortTypeLabel,
-} from "@/lib/project-taxonomy";
+import { resolveCategory } from "@/lib/project-taxonomy";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
 
 export type WorkItem = {
@@ -93,99 +86,62 @@ export function ProjectCard({
           <Link className="pg-cta" href={`/portfolio/${p.slug}`}>
             View case study <span aria-hidden>→</span>
           </Link>
-          <div className="pg-ext" onClick={(e) => e.stopPropagation()}>
-            {isProjectLink(p.liveLink) ? (
-              <a href={p.liveLink} target="_blank" rel="noopener noreferrer">
-                Live
-              </a>
-            ) : null}
-            {isProjectLink(p.playStoreLink) ? (
-              <a href={p.playStoreLink} target="_blank" rel="noopener noreferrer">
-                {projectStoreLabel(p.playStoreLink)}
-              </a>
-            ) : null}
-            {isProjectLink(p.githubLink, "githubLink") ? (
-              <a href={p.githubLink} target="_blank" rel="noopener noreferrer">
-                GitHub
-              </a>
-            ) : null}
-          </div>
+          <ProjectLinks project={p} />
         </div>
       </div>
     </article>
   );
 }
 
-export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
-  if (!projects.length) return null;
-
-  const featuredList = projects.filter((p) => Number(p.isFeatured) === 1);
-  const renderGrid = (items: WorkItem[]) => (
-    <div className="pg-grid pg-grid--gallery">
-      {items.map((p, i) => (
-        <Reveal key={p.slug} className="pg-grid-item" delay={Math.min(i * 0.04, 0.2)}>
-          <ProjectCard p={p} />
-        </Reveal>
+function ProjectLinks({ project }: { project: WorkItem }) {
+  const links = [
+    isProjectLink(project.liveLink) ? { url: project.liveLink, label: "Live" } : null,
+    isProjectLink(project.playStoreLink) ? { url: project.playStoreLink, label: projectStoreLabel(project.playStoreLink) } : null,
+    isProjectLink(project.githubLink, "githubLink") ? { url: project.githubLink, label: "GitHub" } : null,
+  ];
+  if (!links.some(Boolean)) return null;
+  return (
+    <div className="pg-ext">
+      {links.map((link) => link && (
+        <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden>↗</span></a>
       ))}
     </div>
   );
+}
+
+export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
+  if (!projects.length) return null;
+  const featured = projects.filter((project) => Number(project.isFeatured) === 1);
+  const entries = featured.length ? featured : projects.slice(0, 6);
 
   return (
-    <section className="section work-section" id="work">
-      <div className="container pg-shell">
-        <Reveal>
-          <header className="pg-intro">
-            <div>
-              <p className="eyebrow">Selected work</p>
-              <h2>Featured projects</h2>
-              <p className="pg-lead">
-                A balanced look at shipped products — filter the full gallery by Client, Freelance, Web, Mobile, and
-                more.
-              </p>
-            </div>
-            <Link className="pg-all" href="/projects">
-              All projects
-            </Link>
-          </header>
-        </Reveal>
-
-        <nav className="pg-home-filters" aria-label="Browse by category">
-          {WORK_CONTEXTS.map((ctx) => (
-            <Link key={ctx.id} href={buildProjectsFilterHref({ group: ctx.slug })} className="pg-home-chip pg-home-chip--group">
-              {ctx.short}
-            </Link>
+    <section className="home-section home-work" id="work" aria-labelledby="work-title">
+      <div className="container">
+        <div className="home-section-head work-index-heading">
+          <div>
+            <p className="mono-label"><span>01</span> Portfolio</p>
+            <h2 id="work-title">Selected work</h2>
+          </div>
+          <Link className="text-link" href="/projects">All projects <span aria-hidden>↗</span></Link>
+        </div>
+        <ol className="work-index">
+          {entries.map((project, index) => (
+            <li key={project.slug}>
+              <Reveal className="work-index-row" delay={Math.min(index * 0.045, 0.18)}>
+                <span className="work-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                <div className="work-index-copy">
+                  <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
+                  <h3><Link href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></h3>
+                  {project.description ? <p>{project.description}</p> : null}
+                  <ProjectLinks project={project} />
+                </div>
+                <div className="work-index-preview">
+                  <ProjectBanner {...project} bannerAspect="16/10" size={index === 0 ? "md" : "sm"} />
+                </div>
+              </Reveal>
+            </li>
           ))}
-          <Link href={buildProjectsFilterHref({ type: "web" })} className="pg-home-chip">
-            {shortTypeLabel("web")}
-          </Link>
-          <Link href={buildProjectsFilterHref({ type: "mobile" })} className="pg-home-chip">
-            {shortTypeLabel("mobile")}
-          </Link>
-          <Link href={buildProjectsFilterHref({ type: "full-stack" })} className="pg-home-chip">
-            {shortTypeLabel("full-stack")}
-          </Link>
-          <Link href={buildProjectsFilterHref({ type: "ai" })} className="pg-home-chip">
-            {shortTypeLabel("ai")}
-          </Link>
-        </nav>
-
-        {featuredList.length ? renderGrid(featuredList) : buildShowcaseTree(projects.slice(0, 6)).map((ctx) => (
-          <section key={ctx.id} className="pg-chapter" aria-labelledby={`work-ctx-${ctx.id}`}>
-            <Reveal>
-              <header className="pg-chapter-head">
-                <h3 id={`work-ctx-${ctx.id}`}>{ctx.label}</h3>
-                <p>
-                  {ctx.count === 1 ? "1 project" : `${ctx.count} projects`}
-                  {" · "}
-                  <Link className="pg-inline-filter" href={buildProjectsFilterHref({ group: groupSlugForContext(ctx.id) })}>
-                    View all
-                  </Link>
-                </p>
-              </header>
-            </Reveal>
-            {renderGrid(ctx.items)}
-          </section>
-        ))}
+        </ol>
       </div>
     </section>
   );

@@ -1,95 +1,34 @@
-"use client";
+import Link from "next/link";
 
-import { Reveal } from "@/components/motion/Reveal";
+const bio = "I’m a full-stack and mobile developer at Kodex Technologies in Lahore. I work remotely with clients and teams worldwide. My background is in native Android and Flutter, and I build the Node.js APIs and Next.js interfaces those apps need.";
 
-type Props = {
-  introTitle?: string | null;
+export function AboutSection({ introText, company, location, hasResume }: {
   introText?: string | null;
-  location?: string | null;
-  experienceSummary?: string | null;
-  educationSummary?: string | null;
   company?: string | null;
-  years?: number | null;
-  productsShipped?: number | null;
-  hasResume?: boolean;
-};
-
-export function AboutSection({
-  introTitle,
-  introText,
-  location,
-  experienceSummary,
-  educationSummary,
-  company,
-  years,
-  productsShipped,
-  hasResume,
-}: Props) {
-  const biography =
-    introText ||
-    "I design and ship web platforms, full-stack systems, and mobile applications with clean architecture and careful craft.";
-
-  const creds: Array<{ label: string; value: string }> = [];
-  if (experienceSummary) creds.push({ label: "Focus", value: experienceSummary });
-  if (educationSummary) creds.push({ label: "Education", value: educationSummary });
-  if (company) creds.push({ label: "Studio", value: company });
-  if (years && years > 0) creds.push({ label: "Experience", value: `${years}+ years` });
-  if (productsShipped && productsShipped > 0) {
-    creds.push({ label: "Shipped", value: `${productsShipped}+ products` });
-  }
+  location?: string | null;
+  hasResume: boolean;
+}) {
+  const cmsBio = introText?.startsWith("Mobile Application Developer with 3+ years of experience") ? null : introText?.trim();
 
   return (
-    <section className="section about-section" id="about">
-      <div className="container about-editorial">
-        <Reveal>
-          <div className="about-editorial-left">
-            <p className="eyebrow">About</p>
-            <h2>{introTitle || "Building products people can trust"}</h2>
-            {location ? <p className="about-location">{location}</p> : null}
+    <section className="home-section" id="about" aria-labelledby="about-title">
+      <div className="container home-split">
+        <div className="home-section-head">
+          <p className="mono-label"><span>05</span> About</p>
+          <h2 id="about-title">From the interface to the API</h2>
+        </div>
+        <div className="home-section-copy">
+          <p>{cmsBio || bio}</p>
+          <p>I’ve shipped apps for learners, hotel teams, and people using healthcare and payment services. I have a BSc in Computer Science from Superior University.</p>
+          <dl className="about-facts">
+            <div><dt className="mono-label">Based in</dt><dd>{location || "Lahore, Pakistan"}</dd></div>
+            <div><dt className="mono-label">Currently at</dt><dd>{company?.split(",")[0] || "Kodex Technologies"}</dd></div>
+          </dl>
+          <div className="home-actions">
+            {hasResume ? <a className="text-link" href="/api/resume">Download resume <span aria-hidden>↗</span></a> : null}
+            <Link className="text-link" href="#contact">Get in touch <span aria-hidden>↘</span></Link>
           </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <div className="about-editorial-right">
-            <p className="about-lead">{biography}</p>
-
-            {creds.length ? (
-              <Reveal delay={0.12}>
-                <dl className="about-cred">
-                  {creds.slice(0, 4).map((item) => (
-                    <div key={item.label} className="about-cred-item">
-                      <dt>{item.label}</dt>
-                      <dd>{item.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Reveal>
-            ) : null}
-
-            <div className="about-cta-row">
-              <a className="about-cta-inline" href="/#contact">
-                Start a conversation
-                <em aria-hidden>→</em>
-              </a>
-              {hasResume ? (
-                <a className="btn-resume" href="/api/resume" target="_blank" rel="noopener noreferrer">
-                  <span className="btn-resume-icon" aria-hidden>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
-                      <path d="M14 3v5h5" />
-                      <path d="M12 18v-6" />
-                      <path d="M9.5 15.5 12 18l2.5-2.5" />
-                    </svg>
-                  </span>
-                  <span className="btn-resume-copy">
-                    <strong>Download resume</strong>
-                    <small>PDF · curated experience</small>
-                  </span>
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

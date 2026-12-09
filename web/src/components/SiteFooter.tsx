@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { SocialGlyph } from "@/components/brand/SocialGlyph";
+import { SERVICE_ORDER, getService } from "@/lib/services-content";
 
 type Props = {
   blurb?: string | null;
@@ -13,86 +12,52 @@ type Props = {
   hasResume?: boolean;
 };
 
-export function SiteFooter({ blurb, email, whatsapp, social, hasResume }: Props) {
+export function SiteFooter({ blurb, email, whatsapp, social = [], hasResume }: Props) {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
 
-  const waDigits = (whatsapp || "").replace(/[^\d]/g, "");
-  const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
-  const links = (social || []).filter((s) => s.url && s.name);
+  const digits = (whatsapp || "").replace(/[^\d]/g, "");
+  const profiles = social.filter((item) => item.name.trim() && /^https?:\/\//i.test(item.url));
+  const footerCopy = blurb?.startsWith("High-performance native Android") ? null : blurb;
 
   return (
     <footer className="site-footer">
       <div className="container footer-top">
         <div className="footer-brand-block">
-          <BrandLogo size="md" />
-          <p className="footer-blurb">
-            {blurb ||
-              "ZainCodes designs and ships web platforms, full-stack systems, and mobile applications with clear architecture."}
-          </p>
-          {links.length ? (
-            <div className="footer-social" aria-label="Social links">
-              {links.map((s) => (
-                <a
-                  key={`${s.name}-${s.url}`}
-                  className="footer-social-btn"
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.name}
-                  title={s.name}
-                >
-                  <SocialGlyph name={s.name} size={17} />
-                </a>
-              ))}
-            </div>
-          ) : null}
-          <p className="footer-closing">Built for clarity, craft, and shipping.</p>
+          <Link href="/" className="site-wordmark">Zain<span>Codes</span></Link>
+          <p>{footerCopy || "Full-stack development, native Android, and Flutter."}</p>
         </div>
-
-        <div className="footer-cols">
-          <div>
-            <h4>Explore</h4>
-            <div className="footer-links">
-              <Link href="/projects">Projects</Link>
-              <Link href="/blog">Blog</Link>
-              <Link href="/#about">About</Link>
-              <Link href="/#contact">Contact</Link>
-              {hasResume ? <a href="/api/resume">Resume</a> : null}
-            </div>
+        <nav aria-label="Footer navigation">
+          <h2 className="mono-label">Explore</h2>
+          <div className="footer-links">
+            <Link href="/projects">Projects</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/#about">About</Link>
+            <Link href="/#contact">Contact</Link>
+            {hasResume ? <a href="/api/resume">Resume</a> : null}
           </div>
-          <div>
-            <h4>Services</h4>
-            <div className="footer-links">
-              <Link href="/services/web-development">Web Development</Link>
-              <Link href="/services/full-stack-development">Full-Stack</Link>
-              <Link href="/services/mobile-app-development">Mobile Apps</Link>
-              <Link href="/services/custom-software-development">Custom Software</Link>
-              <Link href="/services/desktop-application-development">Desktop Apps</Link>
-            </div>
+        </nav>
+        <nav aria-label="Services">
+          <h2 className="mono-label">Services</h2>
+          <div className="footer-links">
+            {SERVICE_ORDER.map((slug) => <Link key={slug} href={`/services/${slug}`}>{getService(slug)?.title}</Link>)}
           </div>
-          <div>
-            <h4>Connect</h4>
-            <div className="footer-links">
-              {email ? <a href={`mailto:${email}`}>{email}</a> : null}
-              {waHref ? (
-                <a href={waHref} target="_blank" rel="noopener noreferrer">
-                  WhatsApp
-                </a>
-              ) : null}
-              {links.map((s) => (
-                <a key={`text-${s.name}-${s.url}`} href={s.url} target="_blank" rel="noopener noreferrer">
-                  {s.name}
-                </a>
-              ))}
-            </div>
+        </nav>
+        <div>
+          <h2 className="mono-label">Connect</h2>
+          <div className="footer-links">
+            {email ? <a href={`mailto:${email}`}>Email <span aria-hidden>↗</span></a> : null}
+            {digits ? <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden>↗</span></a> : null}
+            {profiles.map((profile) => (
+              <a key={profile.url} className="footer-social-btn" href={profile.url} target="_blank" rel="noopener noreferrer">
+                {profile.name} <span aria-hidden>↗</span>
+              </a>
+            ))}
           </div>
         </div>
       </div>
-
-      <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} ZainCodes. All rights reserved.</span>
-        <span className="footer-tagline">Web · Full-Stack · Mobile</span>
+      <div className="container footer-bottom mono-label">
+        <span>© {new Date().getFullYear()} Zain Saeed</span>
       </div>
     </footer>
   );

@@ -1,25 +1,16 @@
 import type { Metadata } from "next";
-import { Outfit, Manrope } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getHomeContent } from "@/lib/content";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
-import { PageLoader } from "@/components/PageLoader";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-const display = Outfit({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700", "800"],
-});
-
-const body = Manrope({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
-});
+const display = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument", weight: "400" });
+const body = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
@@ -54,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Blocking inline script — prevents dark flash in light mode */}
         <script
@@ -62,11 +53,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }}
         />
       </head>
-      <body className={`${display.variable} ${body.variable}`}>
+      <body>
         <ThemeProvider>
           <div className="site-shell">
-            <PageLoader />
-            <SiteHeader />
+            <SiteHeader hasResume={hasResume} />
             {children}
             <SiteFooter
               blurb={footerBlurb}
