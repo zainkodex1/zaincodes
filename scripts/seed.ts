@@ -3,7 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { and, count, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { ensureSchema, getPGlite, useExternalPostgres as hasExternalPostgres } from "../src/db/client";
+import { ensureSchema, getPGlite, hasExternalPostgres } from "../src/db/client";
 import {
   aboutContent,
   contactContent,

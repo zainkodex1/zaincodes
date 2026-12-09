@@ -89,10 +89,11 @@ export function ProjectBanner({
     setIdx((i) => (i + 1) % slides.length);
   }, [multi, slides.length]);
 
+  const slideKey = slides.join("|");
   useEffect(() => {
     setIdx(0);
     setInlineFailed(false);
-  }, [slides.join("|"), mode]);
+  }, [slideKey, mode]);
 
   useEffect(() => {
     const el = rootRef.current;

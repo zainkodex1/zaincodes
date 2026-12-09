@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     let typeSlugs: string[];
     try {
       typeSlugs = resolveTypeSlugs(data);
-    } catch (e) {
+    } catch {
       return fromZodError(
         z.object({ typeSlugs: z.array(z.string()).min(1) }).safeParse({ typeSlugs: [] }).error!,
       );
