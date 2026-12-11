@@ -1,4 +1,4 @@
-import { Boxes } from "lucide-react";
+import { Boxes, Clock, Cpu, Database, Layers, Monitor, Network, PlayCircle, Sparkles, Workflow } from "lucide-react";
 import {
   siPostgresql,
   siPrisma,
@@ -139,12 +139,63 @@ export function resolveTechIcon(name: string): SimpleIcon | null {
   return null;
 }
 
-export function TechIcon({ name, size = 22 }: { name: string; size?: number }) {
+const LUCIDE_MAP = {
+  hilt: Cpu,
+  retrofit: Network,
+  dio: Network,
+  room: Database,
+  media3: PlayCircle,
+  workmanager: Clock,
+  riverpod: Layers,
+  provider: Layers,
+  desktop: Monitor,
+  antigravity: Sparkles,
+  agile: Workflow,
+} as const;
+
+const DARK_BRAND_HEX = new Set(["000000", "181717", "2D3748", "000100"]);
+
+function brandColor(hex?: string) {
+  if (!hex) return undefined;
+  const clean = hex.replace(/^#/, "").toUpperCase();
+  if (DARK_BRAND_HEX.has(clean)) return undefined;
+  return `#${clean}`;
+}
+
+export function TechIcon({
+  name,
+  size = 22,
+  colorful = true,
+}: {
+  name: string;
+  size?: number;
+  colorful?: boolean;
+}) {
   const icon = resolveTechIcon(name);
-  if (!icon) return <Boxes size={size} strokeWidth={1.8} className="tech-icon" aria-hidden />;
+  if (icon) {
+    const color = colorful ? brandColor(icon.hex) : undefined;
+    return (
+      <svg
+        className="tech-icon"
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        style={color ? { color } : undefined}
+        aria-hidden
+      >
+        <path d={icon.path} fill="currentColor" />
+      </svg>
+    );
+  }
+  const n = normalizeKey(name);
+  const match = (Object.keys(LUCIDE_MAP) as Array<keyof typeof LUCIDE_MAP>).find((key) => n.includes(key));
+  const LucideIcon = match ? LUCIDE_MAP[match] : Boxes;
   return (
-    <svg className="tech-icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden>
-      <path d={icon.path} fill="currentColor" />
-    </svg>
+    <LucideIcon
+      size={size}
+      strokeWidth={1.8}
+      className="tech-icon tech-icon-accent"
+      aria-hidden
+    />
   );
 }

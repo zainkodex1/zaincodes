@@ -5,8 +5,8 @@ type Category = { id: number; title: string; skills: Array<{ id: number; name: s
 const groups = [
   { name: "Mobile", tools: ["Kotlin", "Hilt", "Retrofit", "Room", "Media3", "WorkManager", "Flutter", "Dart", "Riverpod", "Provider", "Dio"] },
   { name: "Backend & APIs", tools: ["Node.js", "PostgreSQL", "Prisma", "Drizzle", "Cloudflare Workers / D1", "Firebase", "Stripe", "Twilio"] },
-  { name: "Web & full-stack", tools: ["React", "Next.js", "TypeScript"] },
-  { name: "Tools", tools: ["Git", "CI/CD", "Agile", "Play Store publishing"] },
+  { name: "Web & Full-Stack", tools: ["React", "Next.js", "TypeScript", "Desktop Apps"] },
+  { name: "Tools & AI-Assisted", tools: ["Cursor AI", "Google Antigravity", "Git", "CI/CD", "Agile", "Play Store publishing"] },
 ];
 
 const superseded = new Set([

@@ -189,6 +189,24 @@ export function ProjectBanner({
                 </button>
               </>
             )
+          ) : activeOk && fit === "contain" && slides.length >= 3 ? (
+            <div className="pbanner-collage">
+              {[
+                { url: slides[(idx + slides.length - 1) % slides.length], role: "left" },
+                { url: activeOk, role: "center" },
+                { url: slides[(idx + 1) % slides.length], role: "right" },
+              ].map(({ url, role }) => (
+                <div key={`${role}-${url}`} className={`pbanner-phone pbanner-phone-${role}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={role === "center" ? `${title} banner` : ""}
+                    loading="lazy"
+                    onError={() => setBroken((b) => ({ ...b, [url]: true }))}
+                  />
+                </div>
+              ))}
+            </div>
           ) : activeOk ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

@@ -62,6 +62,7 @@ export function ProjectCard({
         <p className="pg-cat">
           <CategoryGlyph icon={cat.icon} size={12} />
           <span>{cat.label}</span>
+          {editorial?.organization ? <span className="pg-org-badge"> · {editorial.organization}</span> : null}
         </p>
         <h2>
           <Link href={`/portfolio/${p.slug}`}>{p.title}</Link>
@@ -88,7 +89,6 @@ export function ProjectCard({
 
 function ProjectLinks({ project }: { project: WorkItem }) {
   const editorial = projectEditorial(project.slug);
-  if (editorial?.privateLinks) return null;
   const store = isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
   const appStore = projectAppStoreLine(project.longDescription)?.[1];
   const links = [
@@ -133,9 +133,9 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
                   {project.description ? <p className="work-summary">{project.description}</p> : null}
                   <ProjectLinks project={project} />
                 </div>
-                <div className="work-index-preview">
+                <Link href={`/portfolio/${project.slug}`} className="work-index-preview" aria-label={`View ${project.title} case study`}>
                   <ProjectCover {...project} size="md" />
-                </div>
+                </Link>
               </Reveal>
             </li>
           ))}

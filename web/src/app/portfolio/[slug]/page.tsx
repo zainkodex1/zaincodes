@@ -63,12 +63,12 @@ export default async function ProjectDetailPage({
   const features = (project.features as string[] | null) || [];
   const highlights = (project.highlights as string[] | null) || [];
   const video = parseVideoUrl(project.videoUrl);
-  const liveLink = !editorial?.privateLinks && isProjectLink(project.liveLink) ? project.liveLink : null;
-  const storeLink = editorial?.privateLinks ? null : isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
-  const githubLink = !editorial?.privateLinks && isProjectLink(project.githubLink, "githubLink") ? project.githubLink : null;
+  const liveLink = isProjectLink(project.liveLink) ? project.liveLink : null;
+  const storeLink = isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
+  const githubLink = isProjectLink(project.githubLink, "githubLink") ? project.githubLink : null;
   // A separate App Store line in the CMS overview can supplement the primary store field.
   const appStoreLine = projectAppStoreLine(project.longDescription);
-  const appStoreLink = !editorial?.privateLinks && isProjectLink(appStoreLine?.[1]) ? appStoreLine[1] : null;
+  const appStoreLink = isProjectLink(appStoreLine?.[1]) ? appStoreLine[1] : null;
   const overview = appStoreLine && appStoreLink
     ? project.longDescription?.replace(appStoreLine[0], "").trim()
     : project.longDescription;
@@ -138,7 +138,14 @@ export default async function ProjectDetailPage({
           <section className="case-block case-gallery-section" aria-labelledby="gallery-title">
             <p className="eyebrow">Media</p>
             <h2 id="gallery-title">Project gallery</h2>
-            <ProjectGallery images={images} title={project.title} slug={slug} device={editorial?.device ?? (/mobile|android|flutter/i.test(project.category) ? "phone" : "browser")} />
+            <ProjectGallery
+              images={images}
+              title={project.title}
+              slug={slug}
+              device={editorial?.device ?? (/mobile|android|flutter/i.test(project.category) ? "phone" : "browser")}
+              categoryLabel={resolveCategory(project.category, project.categoryIcon).label}
+              technologies={tech}
+            />
           </section>
         ) : null}
         <div className="case-grid">

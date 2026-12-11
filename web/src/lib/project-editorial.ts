@@ -1,23 +1,24 @@
 const entries = [
-  { slug: "campus-insight-ii-skans", role: "Lead Android Developer · Kodex Technologies", outcome: "10,000+ Google Play downloads. Live Zoom classes, offline downloads, and device-bound access for SKANS.", service: "android-development", device: "phone" },
-  { slug: "foxtserve", folder: "foxtserve-property-services", role: "Full-Stack Developer · Kodex Technologies", outcome: "Live in the Kansas City metro with AI phone intake and a separate booking confirmation step.", service: "full-stack-development", device: "browser" },
-  { slug: "foxtinn-hotel-operations", role: "Full-Stack / Mobile Developer · Kodex Technologies", outcome: "A live multi-tenant hospitality platform spanning web operations and an iOS and Android app.", service: "full-stack-development", device: "browser" },
-  { slug: "baby-sos-childcare", role: "Flutter Developer · Kodex Technologies", outcome: "Available on the App Store, with caregiver discovery, SOS requests, bookings, messaging, and payments.", service: "flutter-development", device: "phone" },
+  { slug: "beep", role: "Full-Stack & Flutter Developer", outcome: "Built a multi-role mobility and food-delivery platform for Nassau, combining a Flutter app, a Next.js operations console, and a NestJS backend with real-time trip updates, vendor-led delivery dispatch, and staff-reviewed onboarding.", service: "full-stack-development", device: "phone" },
+  { slug: "campus-insight-ii-skans", organization: "Kodex Technologies", role: "Lead Android Developer · Kodex Technologies", outcome: "10,000+ Google Play downloads. Live Zoom classes, offline downloads, and device-bound access for SKANS.", service: "android-development", device: "phone" },
+  { slug: "foxtserve", folder: "foxtserve-property-services", organization: "Kodex Technologies", role: "Full-Stack Developer · Kodex Technologies", outcome: "Live in the Kansas City metro with AI phone intake and a separate booking confirmation step.", service: "full-stack-development", device: "browser" },
+  { slug: "foxtinn-hotel-operations", organization: "Kodex Technologies", role: "Full-Stack / Mobile Developer · Kodex Technologies", outcome: "A live multi-tenant hospitality platform spanning web operations and an iOS and Android app.", service: "full-stack-development", device: "browser" },
+  { slug: "baby-sos-childcare", organization: "Kodex Technologies", role: "Flutter Developer · Kodex Technologies", outcome: "Available on the App Store, with caregiver discovery, SOS requests, bookings, messaging, and payments.", service: "flutter-development", device: "phone" },
   { slug: "rabbet-paylink-fintech", role: "Android Developer", outcome: "Built OTP sign-in and Android payment workflows for the Egyptian market. The app has 1,000+ downloads on Google Play.", service: "android-development", device: "phone", store: "https://play.google.com/store/apps/details?id=com.raabett.paylink_android" },
-  { slug: "parrotpal-ai-calorie-tracker", role: "Android Developer", outcome: "Built a barcode scan-to-log flow for calorie tracking and meal logs.", service: "android-development", device: "phone", privateLinks: true },
-  { slug: "forsa-multivendor-ecommerce", role: "Android Developer", outcome: "Built the multi-vendor catalogue, cart, and checkout with REST APIs.", service: "android-development", device: "phone", privateLinks: true },
-  { slug: "jkl-therapy-medical", role: "Flutter Developer", outcome: "Built secure sign-in and the patient dashboard for a therapy app.", service: "flutter-development", device: "phone", privateLinks: true },
-  { slug: "flutter-web-ecommerce", role: "Flutter Developer", outcome: "Improved the storefront’s responsive layout across desktop, tablet, and mobile.", service: "web-development", device: "browser", privateLinks: true },
+  { slug: "parrotpal-ai-calorie-tracker", role: "Android Developer", outcome: "Built a barcode scan-to-log flow for calorie tracking and meal logs.", service: "android-development", device: "phone" },
+  { slug: "forsa-multivendor-ecommerce", role: "Android Developer", outcome: "Built the multi-vendor catalogue, cart, and checkout with REST APIs.", service: "android-development", device: "phone" },
+  { slug: "jkl-therapy-medical", role: "Flutter Developer", outcome: "Built secure sign-in and the patient dashboard for a therapy app.", service: "flutter-development", device: "phone" },
+  { slug: "flutter-web-ecommerce", role: "Flutter Developer", outcome: "Improved the storefront’s responsive layout across desktop, tablet, and mobile.", service: "web-development", device: "browser" },
 ] as const;
 
 type EditorialProject = {
   slug: string;
   folder?: string;
+  organization?: string;
   role: string;
   outcome: string;
   service: string;
   device: "phone" | "browser";
-  privateLinks?: boolean;
   store?: string;
 };
 

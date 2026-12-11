@@ -16,6 +16,44 @@
   aspect-ratio: 16 / 10;
   border-radius: 0;
 }
+.pbanner-collage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(.5rem, 2cqw, 1.15rem);
+  width: 100%;
+  height: 100%;
+  padding: clamp(.75rem, 3cqw, 1.5rem) clamp(1rem, 4cqw, 2.25rem);
+  background: radial-gradient(circle at 50% 42%, #241e18 0%, #14110e 60%, #0d0c0a 100%);
+}
+.pbanner-phone {
+  position: relative;
+  height: 92%;
+  max-height: 100%;
+  aspect-ratio: 9 / 19.5;
+  border-radius: clamp(10px, 2cqw, 18px);
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--night-text) 16%, transparent);
+  background: #0d0c0a;
+  box-shadow: 0 18px 36px rgb(0 0 0 / 55%);
+  transition: transform var(--motion-fast) var(--ease);
+}
+.pbanner-phone img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: top center;
+}
+.pbanner-phone-left { transform: perspective(700px) rotateY(10deg) translateY(6%) scale(.9); opacity: .88; }
+.pbanner-phone-center {
+  z-index: 2;
+  transform: scale(1.04);
+  border-color: color-mix(in srgb, var(--signal-6) 55%, var(--night-line));
+  box-shadow: 0 26px 52px rgb(0 0 0 / 72%), 0 0 0 1px color-mix(in srgb, var(--signal-6) 25%, transparent);
+}
+.pbanner-phone-right { transform: perspective(700px) rotateY(-10deg) translateY(6%) scale(.9); opacity: .88; }
 .project-placeholder {
   container: placeholder / inline-size;
   display: grid;
@@ -46,8 +84,26 @@
   position: relative;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: var(--space-2);
   min-height: 0;
   text-align: center;
+}
+.placeholder-tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+  max-width: 72%;
+}
+.placeholder-tags span {
+  padding: .18rem .5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--night-line);
+  background: color-mix(in srgb, var(--neutral-10) 72%, transparent);
+  color: var(--night-muted);
+  font: 500 clamp(.55rem, 1.9cqw, .74rem)/1.25 var(--font-mono);
 }
 .placeholder-device svg {
   position: absolute;

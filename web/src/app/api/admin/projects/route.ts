@@ -14,7 +14,7 @@ const projectSchema = z.object({
   title: z.string().min(1).max(200),
   category: z.string().min(1).max(64).optional(),
   typeSlugs: z.array(z.string().min(1).max(64)).min(1).optional(),
-  workContext: z.enum(["client", "personal", "unassigned"]).optional(),
+  workContext: z.enum(["personal", "freelance", "client", "organization", "unassigned"]).optional(),
   needsGroupReview: z.union([z.boolean(), z.number()]).optional(),
   categoryIcon: z.string().max(40).nullable().optional(),
   description: z.string().max(1000).nullable().optional(),
