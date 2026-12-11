@@ -9,15 +9,14 @@ import { SkillsShowcase } from "@/components/SkillsShowcase";
 import { WorkShowcase } from "@/components/WorkShowcase";
 import { getHomeContent, listPublishedProjects, listPublishedServices } from "@/lib/content";
 import { StructuredData } from "@/components/StructuredData";
-import { projectEditorial } from "@/lib/project-editorial";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "ZainCodes - Web, Full Stack & Mobile Development" },
+  title: { absolute: "ZainCodes — Full-Stack Software Engineer | Mobile, Web & Custom Apps" },
   description:
-    "Hire ZainCodes for custom web development, full-stack systems, and Android/Flutter mobile apps. Clear process, real case studies, production focus.",
+    "Hire Zain Saeed, a Full-Stack Software Engineer building mobile apps (Android & Flutter), React/Next.js web platforms, desktop tools, and custom software remotely worldwide.",
   alternates: { canonical: "/" },
 };
 
@@ -47,7 +46,7 @@ export default async function HomePage() {
   const about = content.about;
   const linkedin = content.social.find((profile) =>
     profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
-  )?.url;
+  )?.url || "https://www.linkedin.com/in/zainsaeeddeveloper/";
 
   return (
     <main className="portfolio-home">
@@ -59,9 +58,11 @@ export default async function HomePage() {
       <HeroStage
         badge={hero?.badge}
         badgeEnabled={hero?.badgeEnabled == null ? true : Number(hero.badgeEnabled) !== 0}
+        headline={hero?.title}
+        subheadline={hero?.description}
         avatarUrl={hero?.avatarUrl}
         linkedinUrl={linkedin}
-        projectCount={projects.filter(({ slug }) => projectEditorial(slug)).length}
+        projectCount={projects.length}
       />
 
       <WorkShowcase projects={projects} />
@@ -85,11 +86,15 @@ export default async function HomePage() {
       />
 
       <ContactSection
-        email={content.contact?.email}
-        phone={content.contact?.phone}
-        location={content.contact?.location}
-        whatsapp={content.settings?.whatsappE164 || content.contact?.phone}
-        social={(content.social || []).map((s) => ({ name: s.name, url: s.url, icon: s.icon }))}
+        email={content.contact?.email || "iamzainofficial4211@gmail.com"}
+        phone={content.contact?.phone || "+92-304-9057852"}
+        location={content.contact?.location || "Lahore, Pakistan"}
+        whatsapp={content.settings?.whatsappE164 || content.contact?.phone || "+92-304-9057852"}
+        social={content.social?.length ? content.social.map((s) => ({ name: s.name, url: s.url, icon: s.icon })) : [
+          { name: "GitHub", url: "https://github.com/zainsaeed111" },
+          { name: "LinkedIn", url: "https://www.linkedin.com/in/zainsaeeddeveloper/" },
+          { name: "Instagram", url: "https://www.instagram.com/zain__world" },
+        ]}
       />
     </main>
   );

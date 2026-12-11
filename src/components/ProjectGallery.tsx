@@ -7,11 +7,20 @@ import { projectSlotUrl } from "@/lib/project-editorial";
 
 type Shot = { url: string; alt?: string | null };
 
-export function ProjectGallery({ images, title, slug, device }: {
+export function ProjectGallery({
+  images,
+  title,
+  slug,
+  device,
+  categoryLabel,
+  technologies,
+}: {
   images: Array<Shot | null>;
   title: string;
   slug: string;
   device: "phone" | "browser";
+  categoryLabel?: string | null;
+  technologies?: string[] | null;
 }) {
   const slots = projectSlotUrl(slug, 1) ? Math.max(3, images.length) : images.length;
   const [selected, setSelected] = useState(0);
@@ -27,7 +36,15 @@ export function ProjectGallery({ images, title, slug, device }: {
     const shot = images[index];
     const placeholder = projectSlotUrl(slug, index + 1);
     if (!shot || shot.url === placeholder || broken[shot.url]) {
-      return <ProjectPlaceholder title={title} device={device} slot={index + 1} />;
+      return (
+        <ProjectPlaceholder
+          title={title}
+          device={device}
+          slot={index + 1}
+          categoryLabel={categoryLabel}
+          technologies={technologies}
+        />
+      );
     }
     return (
       // eslint-disable-next-line @next/next/no-img-element

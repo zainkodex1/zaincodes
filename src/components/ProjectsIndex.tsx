@@ -98,8 +98,8 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
               <p className="eyebrow">Portfolio</p>
               <h1 className="pg-page-title">Projects</h1>
               <p className="pg-lead">
-                Browse Client &amp; Company and Freelance &amp; Personal work, then refine by discipline. Filters stay
-                in the URL for sharing.
+                Filter across Personal, Freelance, Clients, and Organization (Kodex Technologies) work, then refine by
+                discipline. Filters stay in the URL for sharing.
               </p>
             </div>
           </header>

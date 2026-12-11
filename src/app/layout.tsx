@@ -21,11 +21,23 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ZainCodes — Web, Full Stack & Mobile Development",
+    default: "ZainCodes — Mobile, Web, Desktop & Custom Software Developer",
     template: "%s | ZainCodes",
   },
   description:
-    "ZainCodes builds production web platforms, full-stack systems, and Android/Flutter mobile applications with clean architecture and careful craft.",
+    "Hire Zain Saeed (ZainCodes) for mobile app development (Android Kotlin & Flutter), React/Next.js web apps, desktop tools, and custom software with AI-assisted delivery.",
+  keywords: [
+    "Zain Saeed",
+    "ZainCodes",
+    "hire Android developer",
+    "hire Flutter developer",
+    "hire full stack developer",
+    "mobile app development",
+    "custom software development",
+    "desktop application development",
+    "web development services",
+    "AI-assisted software engineering",
+  ],
   robots: { index: true, follow: true },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/icon-32.png", sizes: "32x32" }, { url: "/brand/icon-16.png", sizes: "16x16" }],
@@ -66,9 +78,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <StructuredData data={{ "@context": "https://schema.org", "@graph": [
           { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Zain Saeed", url: SITE_URL,
-            jobTitle: "Full-Stack & Mobile Developer", sameAs: social.map(({ url }) => url).filter((url) => /^https?:\/\//i.test(url)),
+            jobTitle: "Full-Stack, Mobile & Custom Software Developer",
+            description: "Senior full-stack developer specializing in native Android (Kotlin), Flutter, React/Next.js web platforms, desktop applications, custom software, and AI-assisted development.",
+            knowsAbout: [
+              "Mobile App Development", "Android Development", "Kotlin", "Flutter", "Dart",
+              "Full-Stack Development", "Web Development", "React", "Next.js", "Node.js", "TypeScript",
+              "Custom Software Development", "Desktop Application Development", "AI-Assisted Development",
+              "Cloudflare Workers", "PostgreSQL", "Firebase", "REST APIs",
+            ],
+            sameAs: social.map(({ url }) => url).filter((url) => /^https?:\/\//i.test(url)),
             address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" } },
-          { "@type": "ProfessionalService", "@id": `${SITE_URL}/#service`, name: SITE_NAME, url: SITE_URL, founder: { "@id": `${SITE_URL}/#person` } },
+          { "@type": "ProfessionalService", "@id": `${SITE_URL}/#service`, name: SITE_NAME, url: SITE_URL, founder: { "@id": `${SITE_URL}/#person` },
+            serviceType: [
+              "Mobile App Development", "Android App Development", "Flutter App Development",
+              "Full-Stack Web Development", "Custom Software Development", "Desktop Application Development",
+            ] },
           { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#person` } },
         ] }} />
         <ThemeProvider>

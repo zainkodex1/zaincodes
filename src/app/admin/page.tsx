@@ -779,8 +779,10 @@ export default function AdminPage() {
                         }
                       >
                         <option value="unassigned">Needs review (All Projects only)</option>
-                        <option value="client">Client &amp; Company</option>
-                        <option value="personal">Freelance &amp; Personal</option>
+                        <option value="personal">Personal</option>
+                        <option value="freelance">Freelance</option>
+                        <option value="client">Clients</option>
+                        <option value="organization">Organization</option>
                       </select>
                     </label>
                     <label>
@@ -866,10 +868,14 @@ export default function AdminPage() {
                     Public filters:{" "}
                     <strong>
                       {editingProject.workContext === "personal"
-                        ? "Freelance & Personal"
-                        : editingProject.workContext === "client"
-                          ? "Client & Company"
-                          : "Needs review"}
+                        ? "Personal"
+                        : editingProject.workContext === "freelance"
+                          ? "Freelance"
+                          : editingProject.workContext === "client"
+                            ? "Clients"
+                            : editingProject.workContext === "organization"
+                              ? "Organization"
+                              : "Needs review"}
                     </strong>
                     {" → "}
                     <strong>
@@ -1226,10 +1232,14 @@ export default function AdminPage() {
                   <strong>{p.title}</strong>
                   <div className="muted small">
                     {p.workContext === "personal"
-                      ? "Freelance"
-                      : p.workContext === "client"
-                        ? "Client"
-                        : "Needs review"}{" "}
+                      ? "Personal"
+                      : p.workContext === "freelance"
+                        ? "Freelance"
+                        : p.workContext === "client"
+                          ? "Clients"
+                          : p.workContext === "organization"
+                            ? "Organization"
+                            : "Needs review"}{" "}
                     → {(p.typeSlugs || [p.category]).join(", ")} · {p.status} · {p.showcaseMode || "static"}
                     {Number(p.scrollPreview) === 1 ? " · scroll" : ""}
                     {Number(p.isFeatured) === 1 ? " · featured" : ""}
