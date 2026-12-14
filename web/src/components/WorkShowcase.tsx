@@ -8,6 +8,7 @@ import { SocialGlyph } from "@/components/brand/SocialGlyph";
 import { ProjectCover } from "@/components/ProjectCover";
 import { Reveal } from "@/components/motion/Reveal";
 import { resolveCategory } from "@/lib/project-taxonomy";
+import { defaultProjectMedia } from "@/lib/project-media";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
 import { projectAppStoreLine, projectEditorial, type selectFeaturedWork } from "@/lib/project-editorial";
 
@@ -129,6 +130,8 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
             <ol className="work-index">
               {group.projects.map((project, index) => {
                 const lead = groupIndex === 0 && index === 0;
+                const href = `/portfolio/${project.slug}`;
+                const bundledMedia = defaultProjectMedia(project);
                 return (
                   <li key={project.slug}>
                     <Reveal className={lead ? "work-index-row work-index-lead" : "work-index-row"} delay={Math.min(index * 0.05, 0.15)}>
@@ -144,9 +147,18 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
                         ) : null}
                         <ProjectLinks project={project} includeSource={false} />
                       </div>
-                      <Link href={`/portfolio/${project.slug}`} className="work-index-preview" aria-label={`View ${project.title} case study`}>
-                        <ProjectCover {...project} size="md" />
-                      </Link>
+                      {bundledMedia ? (
+                        <div className="work-index-preview">
+                          <ProjectCover {...project} caseStudyHref={href} size="md"
+                            coverUrl={bundledMedia.cover.url} coverAlt={bundledMedia.cover.alt}
+                            screenshots={bundledMedia.alternateCovers} showcaseMode="slideshow"
+                            showcaseAutoplay slideshowIntervalMs={5000} imageFit="cover" scrollPreview={false} />
+                        </div>
+                      ) : (
+                        <Link href={href} className="work-index-preview" aria-label={`View ${project.title} case study`}>
+                          <ProjectCover {...project} size="md" />
+                        </Link>
+                      )}
                     </Reveal>
                   </li>
                 );

@@ -11,9 +11,10 @@ type CoverProps = Omit<ComponentProps<typeof ProjectBanner>, "fallback" | "banne
   numeral?: number;
   typeSlugs?: string[] | null;
   technologies?: string[] | null;
+  caseStudyHref?: string;
 };
 
-export function ProjectCover({ slug, numeral, typeSlugs, technologies, ...media }: CoverProps) {
+export function ProjectCover({ slug, numeral, typeSlugs, technologies, caseStudyHref, ...media }: CoverProps) {
   const device =
     projectEditorial(slug)?.device ??
     (typeSlugs?.includes("mobile-app-development") || /mobile|android|flutter/i.test(media.category || "")
@@ -23,11 +24,12 @@ export function ProjectCover({ slug, numeral, typeSlugs, technologies, ...media 
   const bundledCover = defaultProjectMedia({ ...media, slug })?.cover;
 
   return (
-    <div className="project-cover">
+    <div className={caseStudyHref ? "project-cover project-cover-with-controls" : "project-cover"}>
       <ProjectBanner
         {...media}
         coverUrl={bundledCover?.url ?? media.coverUrl}
         coverAlt={bundledCover?.alt ?? media.coverAlt}
+        caseStudyHref={caseStudyHref}
         bannerAspect="16/10"
         fallback={
           <ProjectThumbnail slug={slug} title={media.title} fallback={

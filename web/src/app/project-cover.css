@@ -17,6 +17,40 @@
   border-radius: 0;
 }
 
+.project-cover-with-controls {
+  aspect-ratio: auto;
+  background: transparent;
+  overflow: visible;
+}
+.project-cover-with-controls .pbanner { aspect-ratio: auto; height: auto; }
+.project-cover-with-controls .pbanner-stage { height: auto; border-radius: var(--radius-media); }
+.pbanner-case-link { position: absolute; inset: 0; }
+.pbanner-case-link:focus-visible { outline-offset: -4px; }
+.pbanner-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.pbanner-controls button {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  color: var(--night-text);
+  background: var(--neutral-9);
+  border: 1px solid var(--neutral-6);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.pbanner-controls button:hover { background: var(--neutral-7); }
+.pbanner-controls button[aria-pressed="true"] { color: var(--signal-6); border-color: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-cover-with-controls .pbanner-img { animation: project-cover-in 180ms ease-out; }
+  @keyframes project-cover-in { from { opacity: 0.65; } }
+}
+
 .project-thumbnail {
   --art-face: var(--neutral-9);
   --art-ink: var(--night-text);

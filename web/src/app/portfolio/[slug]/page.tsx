@@ -61,7 +61,9 @@ export default async function ProjectDetailPage({
   const coverUrl = project.coverUrl || project.thumbnailUrl;
   const cover = coverUrl ? { url: coverUrl } : bundledMedia?.cover ?? null;
   const screenshots = project.screenshots.filter((image, index, all) => all.findIndex(({ url }) => url === image.url) === index);
-  const images = arrangeProjectMedia(slug, cover, bundledMedia?.screenshots ?? screenshots);
+  const images = arrangeProjectMedia(slug, cover, bundledMedia
+    ? [...bundledMedia.alternateCovers, ...bundledMedia.screenshots]
+    : screenshots);
 
   const tech = (project.technologies as string[] | null) || [];
   const features = (project.features as string[] | null) || [];
