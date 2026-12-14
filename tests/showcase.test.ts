@@ -1,6 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { normalizeShowcaseMode, resolveShowcaseSlides } from "@/lib/showcase";
 import { selectFeaturedWork } from "@/lib/project-editorial";
+import { resolveHomeProjectShowcase } from "@/lib/project-media";
+
+describe("homepage project media", () => {
+  const foxtInn = { slug: "foxtinn-hotel-operations", title: "FoxtInn" };
+
+  it("uses the three bundled FoxtInn covers before CMS media is configured", () => {
+    const { media, canSlide } = resolveHomeProjectShowcase(foxtInn);
+    expect(canSlide).toBe(true);
+    expect(resolveShowcaseSlides(media).map((url) => url.split("/").at(-1))).toEqual([
+      "cover-web-mobile.webp", "cover-mobile-first.webp", "cover-web-first.webp",
+    ]);
+  });
+
+  it("honors a saved CMS selection and autoplay preference over the bundled covers", () => {
+    const cms = {
+      ...foxtInn, showcaseMode: "slideshow", showcaseAutoplay: 0, slideshowIntervalMs: 3000,
+      screenshots: [{ url: "/a.webp" }, { url: "/b.webp" }, { url: "/c.webp" }],
+      showcaseImageOrder: ["/b.webp", "/a.webp"],
+    };
+    const { media, canSlide } = resolveHomeProjectShowcase(cms);
+    expect(canSlide).toBe(true);
+    expect(media).toBe(cms);
+    expect(resolveShowcaseSlides(media)).toEqual(["/b.webp", "/a.webp"]);
+    expect(resolveHomeProjectShowcase({ ...cms, showcaseMode: "static" }).canSlide).toBe(false);
+  });
+});
 
 describe("selectFeaturedWork", () => {
   it("keeps Beep first within Kodex and puts future CMS projects in their own groups", () => {

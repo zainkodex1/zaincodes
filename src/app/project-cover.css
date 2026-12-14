@@ -23,7 +23,8 @@
   overflow: visible;
 }
 .project-cover-with-controls .pbanner { aspect-ratio: auto; height: auto; }
-.project-cover-with-controls .pbanner-stage { height: auto; border-radius: var(--radius-media); }
+.project-cover-with-controls .pbanner-stage,
+.pg-media .project-cover-with-controls .pbanner-stage { height: auto; border-radius: var(--radius-media); }
 .pbanner-case-link { position: absolute; inset: 0; }
 .pbanner-case-link:focus-visible { outline-offset: -4px; }
 .pbanner-controls {

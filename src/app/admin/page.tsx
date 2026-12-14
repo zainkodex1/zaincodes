@@ -8,6 +8,7 @@ import { BlogSetupPanel } from "@/components/admin/BlogSetupPanel";
 import { BlogTrafficPanel } from "@/components/admin/BlogTrafficPanel";
 import { ProjectBanner } from "@/components/ProjectBanner";
 import { adminFetch } from "@/lib/admin-client";
+import { DEFAULT_FOXTINN_INTERVAL_MS, defaultProjectMedia } from "@/lib/project-media";
 import type { projects as projectRows, services as serviceRows } from "@/db/schema";
 import type { getHomeContent } from "@/lib/content";
 import type { ProjectTypeRecord } from "@/lib/project-taxonomy";
@@ -196,8 +197,10 @@ export default function AdminPage() {
   }
 
   function openProjectEditor(project: AdminProject) {
-    const shotUrls = normalizeShotUrls(project);
-    const order = Array.isArray(project.showcaseImageOrder) ? project.showcaseImageOrder.filter(Boolean) : [];
+    const storedShots = normalizeShotUrls(project);
+    const bundled = defaultProjectMedia({ ...project, screenshots: storedShots.map((url) => ({ url })) });
+    const shotUrls = bundled ? [...bundled.alternateCovers, ...bundled.screenshots].map(({ url }) => url) : storedShots;
+    const order = bundled ? bundled.alternateCovers.map(({ url }) => url) : project.showcaseImageOrder?.filter(Boolean) || [];
     const typeSlugs = Array.isArray(project.typeSlugs) && project.typeSlugs.length
       ? project.typeSlugs.map((s: string) => canonicalizeTypeSlug(s) || slugifyCategory(s))
       : [canonicalizeTypeSlug(project.category) || "web-development"];
@@ -212,14 +215,14 @@ export default function AdminPage() {
       categorySelect: preset ? primary : "__custom",
       categoryCustomDraft: preset ? "" : primary,
       categoryIcon: project.categoryIcon || CATEGORY_PRESETS.find((p) => p.id === primary)?.icon || "spark",
-      coverUrl: project.coverUrl || "",
+      coverUrl: bundled?.cover.url || project.coverUrl || "",
       thumbnailUrl: project.thumbnailUrl || "",
       videoUrl: project.videoUrl || "",
       videoPosterUrl: project.videoPosterUrl || "",
       previewStyle: "banner",
-      showcaseMode: project.showcaseMode || "static",
-      showcaseAutoplay: project.showcaseAutoplay ?? 1,
-      slideshowIntervalMs: project.slideshowIntervalMs ?? 4200,
+      showcaseMode: bundled ? "slideshow" : project.showcaseMode || "static",
+      showcaseAutoplay: bundled ? 1 : project.showcaseAutoplay ?? 1,
+      slideshowIntervalMs: bundled ? DEFAULT_FOXTINN_INTERVAL_MS : project.slideshowIntervalMs ?? 4200,
       imageFit: project.imageFit || "cover",
       bannerAspect: project.bannerAspect || "16/10",
       scrollPreview: project.scrollPreview ?? 0,
@@ -279,19 +282,29 @@ export default function AdminPage() {
 
   async function onScreenshotsUpload(files: FileList | null) {
     if (!files?.length || !editingProject) return;
+    const form = projectFormRef.current;
     setBusy(true);
     setNotice("");
+    const uploaded: string[] = [];
+    const failed: string[] = [];
     try {
-      const uploaded: string[] = [];
       for (const file of Array.from(files)) {
-        uploaded.push(await uploadProjectFile(file));
+        try {
+          uploaded.push(await uploadProjectFile(file));
+        } catch (error) {
+          failed.push(`${file.name} (${error instanceof Error ? error.message : "upload failed"})`);
+        }
       }
-      const shotUrls = [...(editingProject.shotUrls || []), ...uploaded];
-      const showcaseImageOrder = [...(editingProject.showcaseImageOrder || []), ...uploaded];
-      setEditingProject({ ...editingProject, shotUrls, showcaseImageOrder });
-      setNotice(`${uploaded.length} image(s) uploaded — save project to publish.`);
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Screenshot upload failed");
+      if (form !== projectFormRef.current) return;
+      setEditingProject((current) => current && ({
+        ...current,
+        shotUrls: [...new Set([...current.shotUrls, ...uploaded])],
+        showcaseImageOrder: [...new Set([...(current.showcaseImageOrder || []), ...uploaded])],
+      }));
+      setNotice([
+        uploaded.length ? `${uploaded.length} image(s) added. Save the project to publish your changes.` : "",
+        failed.length ? `Could not upload ${failed.join(", ")}.` : "",
+      ].filter(Boolean).join(" "));
     } finally {
       setBusy(false);
     }
@@ -317,6 +330,8 @@ export default function AdminPage() {
     if (!editingProject) return;
     setEditingProject({
       ...editingProject,
+      coverUrl: editingProject.coverUrl === url ? "" : editingProject.coverUrl,
+      thumbnailUrl: editingProject.thumbnailUrl === url ? "" : editingProject.thumbnailUrl,
       shotUrls: (editingProject.shotUrls || []).filter((u: string) => u !== url),
       showcaseImageOrder: (editingProject.showcaseImageOrder || []).filter((u: string) => u !== url),
     });
@@ -336,7 +351,7 @@ export default function AdminPage() {
       const oj = oi + dir;
       if (oj >= 0 && oj < order.length) [order[oi], order[oj]] = [order[oj], order[oi]];
     }
-    setEditingProject({ ...editingProject, shotUrls: list, showcaseImageOrder: order.length ? order : list });
+    setEditingProject({ ...editingProject, shotUrls: list, showcaseImageOrder: order });
   }
 
   function toggleVisibleShot(url: string) {
@@ -407,7 +422,7 @@ export default function AdminPage() {
         .map((s) => s.trim())
         .filter(Boolean),
       coverUrl: emptyToNull(editingProject.coverUrl),
-      thumbnailUrl: emptyToNull(editingProject.thumbnailUrl || editingProject.coverUrl),
+      thumbnailUrl: emptyToNull(editingProject.thumbnailUrl),
       videoUrl: emptyToNull(editingProject.videoUrl),
       videoPosterUrl: emptyToNull(editingProject.videoPosterUrl),
       previewStyle: "banner",
@@ -929,7 +944,7 @@ export default function AdminPage() {
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
-                          onClick={() => setEditingProject({ ...editingProject, coverUrl: "" })}
+                          onClick={() => setEditingProject({ ...editingProject, coverUrl: "", thumbnailUrl: "" })}
                         >
                           Remove banner
                         </button>
@@ -958,27 +973,23 @@ export default function AdminPage() {
                   </div>
 
                   <div className="admin-media-block">
-                    <h4>Project images ({(editingProject.shotUrls || []).length})</h4>
+                    <h4>Thumbnails and gallery images ({editingProject.shotUrls.length})</h4>
                     <p className="muted small">
-                      Reorder with arrows. Click an image to include/exclude it in custom order. “Banner” sets it as the
-                      main banner.
+                      Upload multiple images at once. Use the arrows to reorder them and the star to choose the main banner.
+                      Select at least two images for a slideshow, or use a banner and one additional image. An empty selection uses all gallery images.
                     </p>
                     {(editingProject.shotUrls || []).length ? (
                       <div className="admin-shot-grid">
-                        {(editingProject.shotUrls || []).map((url: string) => {
+                        {editingProject.shotUrls.map((url, index) => {
                           const selected = (editingProject.showcaseImageOrder || []).includes(url);
                           return (
                             <div key={url} className={`admin-shot ${selected ? "is-selected" : ""}`}>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={url}
-                                alt=""
+                              <button type="button" className="admin-shot-select" aria-pressed={selected}
+                                aria-label={`Include image ${index + 1} in slideshow`}
                                 onClick={() => toggleVisibleShot(url)}
-                                style={{ cursor: "pointer" }}
-                                title={selected ? "Visible in custom order" : "Click to include"}
-                              />
-                              <button type="button" aria-label="Remove image" onClick={() => removeShot(url)}>
-                                ×
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={url} alt="" />
                               </button>
                               <div className="admin-shot-tools">
                                 <button type="button" aria-label="Move left" onClick={() => moveShot(url, -1)}>
@@ -990,6 +1001,7 @@ export default function AdminPage() {
                                 <button type="button" aria-label="Set as banner" onClick={() => setAsBanner(url)}>
                                   ★
                                 </button>
+                                <button type="button" aria-label="Remove image" onClick={() => removeShot(url)}>×</button>
                               </div>
                             </div>
                           );
@@ -997,13 +1009,12 @@ export default function AdminPage() {
                       </div>
                     ) : null}
                     <div className="admin-media-row">
-                      <label className="btn btn-secondary btn-sm admin-file-btn">
-                        Upload images
+                      <label>
+                        Upload thumbnails and gallery images
                         <input
                           type="file"
                           accept="image/png,image/jpeg,image/webp,image/gif"
                           multiple
-                          hidden
                           disabled={busy}
                           onChange={(e) => {
                             void onScreenshotsUpload(e.target.files);
@@ -1089,7 +1100,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="admin-media-block">
-                    <h4>Display settings</h4>
+                    <h4>Display and slideshow settings</h4>
                     <div className="admin-showcase-grid">
                       <label>
                         Display mode
@@ -1149,7 +1160,7 @@ export default function AdminPage() {
                             setEditingProject({ ...editingProject, showcaseAutoplay: e.target.checked ? 1 : 0 })
                           }
                         />
-                        Enable autoplay (slideshow / muted video)
+                        Auto-slide project thumbnails (also enables muted video autoplay)
                       </label>
                       <label className="admin-check">
                         <input
@@ -1176,7 +1187,7 @@ export default function AdminPage() {
 
                   <div className="admin-media-block">
                     <h4>Live preview</h4>
-                    <p className="muted small">Listing card appearance (same component as public gallery).</p>
+                    <p className="muted small">Check the media here before saving. Published projects can be opened from the Projects list below.</p>
                     <div className="admin-preview-stage">
                       <ProjectBanner
                         title={editingProject.title || "Untitled project"}
@@ -1226,7 +1237,7 @@ export default function AdminPage() {
               <div
                 key={p.id}
                 className="admin-card"
-                style={{ display: "flex", justifyContent: "space-between", gap: "1rem", alignItems: "center" }}
+                style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "1rem", alignItems: "center" }}
               >
                 <div>
                   <strong>{p.title}</strong>
@@ -1246,7 +1257,8 @@ export default function AdminPage() {
                     {Number(p.needsGroupReview) === 1 ? " · review group" : ""} · {p.slug}
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: "0.5rem", flexShrink: 0 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  {p.status === "published" ? <Link className="btn btn-secondary btn-sm" href={`/portfolio/${p.slug}`}>View project</Link> : null}
                   <button className="btn btn-secondary btn-sm" type="button" onClick={() => openProjectEditor(p)}>
                     Edit
                   </button>

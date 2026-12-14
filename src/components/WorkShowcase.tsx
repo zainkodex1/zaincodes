@@ -8,7 +8,8 @@ import { SocialGlyph } from "@/components/brand/SocialGlyph";
 import { ProjectCover } from "@/components/ProjectCover";
 import { Reveal } from "@/components/motion/Reveal";
 import { resolveCategory } from "@/lib/project-taxonomy";
-import { defaultProjectMedia } from "@/lib/project-media";
+import { resolveHomeProjectShowcase } from "@/lib/project-media";
+import { isTruthyFlag, normalizeShowcaseMode, resolveShowcaseSlides } from "@/lib/showcase";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
 import { projectAppStoreLine, projectEditorial, type selectFeaturedWork } from "@/lib/project-editorial";
 
@@ -54,11 +55,19 @@ export function ProjectCard({
   const tech = (p.technologies || []).slice(0, featured ? 6 : 5);
   const cat = resolveCategory(p.category, p.categoryIcon);
   const editorial = projectEditorial(p.slug);
+  const href = `/portfolio/${p.slug}`;
+  const mode = normalizeShowcaseMode(p.showcaseMode);
+  const canSlide = (mode === "slideshow" || (mode === "custom" && isTruthyFlag(p.showcaseAutoplay))) &&
+    resolveShowcaseSlides(p).length > 1;
   return (
     <article className={`pg-card ${featured ? "is-featured" : ""}`}>
-      <Link href={`/portfolio/${p.slug}`} className="pg-media">
-        <ProjectCover {...p} numeral={numeral} size="md" />
-      </Link>
+      {canSlide ? (
+        <div className="pg-media"><ProjectCover {...p} caseStudyHref={href} numeral={numeral} size="md" /></div>
+      ) : (
+        <Link href={href} className="pg-media">
+          <ProjectCover {...p} numeral={numeral} size="md" />
+        </Link>
+      )}
       <div className="pg-body">
         <p className="pg-cat">
           <CategoryGlyph icon={cat.icon} size={12} />
@@ -131,7 +140,7 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
               {group.projects.map((project, index) => {
                 const lead = groupIndex === 0 && index === 0;
                 const href = `/portfolio/${project.slug}`;
-                const bundledMedia = defaultProjectMedia(project);
+                const { media, canSlide } = resolveHomeProjectShowcase(project);
                 return (
                   <li key={project.slug}>
                     <Reveal className={lead ? "work-index-row work-index-lead" : "work-index-row"} delay={Math.min(index * 0.05, 0.15)}>
@@ -147,16 +156,13 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
                         ) : null}
                         <ProjectLinks project={project} includeSource={false} />
                       </div>
-                      {bundledMedia ? (
+                      {canSlide ? (
                         <div className="work-index-preview">
-                          <ProjectCover {...project} caseStudyHref={href} size="md"
-                            coverUrl={bundledMedia.cover.url} coverAlt={bundledMedia.cover.alt}
-                            screenshots={bundledMedia.alternateCovers} showcaseMode="slideshow"
-                            showcaseAutoplay slideshowIntervalMs={5000} imageFit="cover" scrollPreview={false} />
+                          <ProjectCover {...media} caseStudyHref={href} size="md" />
                         </div>
                       ) : (
                         <Link href={href} className="work-index-preview" aria-label={`View ${project.title} case study`}>
-                          <ProjectCover {...project} size="md" />
+                          <ProjectCover {...media} size="md" />
                         </Link>
                       )}
                     </Reveal>

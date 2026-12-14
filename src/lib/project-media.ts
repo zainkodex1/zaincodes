@@ -1,5 +1,8 @@
+import { normalizeShowcaseMode, resolveShowcaseSlides, type ShowcaseProject } from "@/lib/showcase";
+
 const foxtInnSlug = "foxtinn-hotel-operations";
 const foxtInnPath = `/projects/${foxtInnSlug}`;
+export const DEFAULT_FOXTINN_INTERVAL_MS = 5000;
 
 const foxtInnMedia = {
   cover: {
@@ -37,4 +40,21 @@ export function defaultProjectMedia(project: {
   }
 
   return foxtInnMedia;
+}
+
+export function resolveHomeProjectShowcase<T extends ShowcaseProject & { slug: string }>(project: T) {
+  const bundled = defaultProjectMedia(project);
+  const media = bundled ? {
+    ...project,
+    coverUrl: bundled.cover.url,
+    coverAlt: bundled.cover.alt,
+    screenshots: bundled.alternateCovers,
+    showcaseMode: "slideshow",
+    showcaseAutoplay: true,
+    slideshowIntervalMs: DEFAULT_FOXTINN_INTERVAL_MS,
+    imageFit: "cover",
+    scrollPreview: false,
+  } : project;
+  const mode = normalizeShowcaseMode(media.showcaseMode);
+  return { media, canSlide: (mode === "slideshow" || mode === "custom") && resolveShowcaseSlides(media).length > 1 };
 }

@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { ensureSchema, getDb } from "@/db/client";
 import {
   aboutContent,
@@ -50,6 +50,12 @@ export async function getHomeContent() {
           .limit(6);
 
   const homeProjectIds = fallbackProjects.map((p) => p.id);
+  const homeImages = homeProjectIds.length ? await db.select({
+    projectId: projectImages.projectId,
+    url: projectImages.url,
+    alt: projectImages.alt,
+  }).from(projectImages).where(inArray(projectImages.projectId, homeProjectIds))
+    .orderBy(asc(projectImages.sortOrder), asc(projectImages.id)) : [];
   const homeTypeMap = await loadTypeSlugsForProjects(homeProjectIds);
   const projectTypes = await listProjectTypes();
 
@@ -95,6 +101,7 @@ export async function getHomeContent() {
         bannerAspect: project.bannerAspect || "16/10",
         scrollPreview: project.scrollPreview ?? 0,
         showcaseImageOrder: (project.showcaseImageOrder as string[] | null) || [],
+        screenshots: homeImages.filter((image) => image.projectId === project.id),
         isFeatured: project.isFeatured ?? 0,
         technologies: project.technologies,
         problem: project.problem,
