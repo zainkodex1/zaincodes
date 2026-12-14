@@ -9,7 +9,7 @@ import { ProjectCover } from "@/components/ProjectCover";
 import { Reveal } from "@/components/motion/Reveal";
 import { resolveCategory } from "@/lib/project-taxonomy";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
-import { projectAppStoreLine, projectEditorial } from "@/lib/project-editorial";
+import { projectAppStoreLine, projectEditorial, type selectFeaturedWork } from "@/lib/project-editorial";
 
 export type WorkItem = {
   slug: string;
@@ -107,8 +107,8 @@ function ProjectLinks({ project, includeSource = true }: { project: WorkItem; in
   );
 }
 
-export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
-  if (!projects.length) return null;
+export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeaturedWork<WorkItem>> }) {
+  if (!groups.length) return null;
 
   return (
     <section className="home-section home-work" id="work" aria-labelledby="work-title">
@@ -120,29 +120,40 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
           </div>
           <Link className="text-link" href="/projects">All projects <span aria-hidden>↗</span></Link>
         </div>
-        <ol className="work-index">
-          {projects.map((project, index) => (
-            <li key={project.slug}>
-              <Reveal className={index === 0 ? "work-index-row work-index-lead" : "work-index-row"} delay={Math.min(index * 0.045, 0.18)}>
-                <span className="work-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
-                <div className="work-index-copy">
-                  <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
-                  <h3><Link href={`/portfolio/${project.slug}`}>{project.title} <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden /></Link></h3>
-                  {project.description ? <p className="work-summary">{project.description}</p> : null}
-                  {index === 0 ? (
-                    <Link className="text-link work-lead-link" href={`/portfolio/${project.slug}`}>
-                      View case study <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
-                    </Link>
-                  ) : null}
-                  <ProjectLinks project={project} includeSource={false} />
-                </div>
-                <Link href={`/portfolio/${project.slug}`} className="work-index-preview" aria-label={`View ${project.title} case study`}>
-                  <ProjectCover {...project} size="md" />
-                </Link>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+        {groups.map((group, groupIndex) => (
+          <section className="work-group" key={group.id} aria-labelledby={`work-group-${group.id}`}>
+            <div className="work-group-heading">
+              <h3 id={`work-group-${group.id}`}>{group.label}</h3>
+              {group.detail ? <p>{group.detail}</p> : null}
+            </div>
+            <ol className="work-index">
+              {group.projects.map((project, index) => {
+                const lead = groupIndex === 0 && index === 0;
+                return (
+                  <li key={project.slug}>
+                    <Reveal className={lead ? "work-index-row work-index-lead" : "work-index-row"} delay={Math.min(index * 0.05, 0.15)}>
+                      <span className="work-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                      <div className="work-index-copy">
+                        <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
+                        <h4><Link href={`/portfolio/${project.slug}`}>{project.title} <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden /></Link></h4>
+                        {project.description ? <p className="work-summary">{project.description}</p> : null}
+                        {lead ? (
+                          <Link className="text-link work-lead-link" href={`/portfolio/${project.slug}`}>
+                            View case study <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+                          </Link>
+                        ) : null}
+                        <ProjectLinks project={project} includeSource={false} />
+                      </div>
+                      <Link href={`/portfolio/${project.slug}`} className="work-index-preview" aria-label={`View ${project.title} case study`}>
+                        <ProjectCover {...project} size="md" />
+                      </Link>
+                    </Reveal>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
       </div>
     </section>
   );

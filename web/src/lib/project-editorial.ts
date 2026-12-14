@@ -1,10 +1,12 @@
+import { normalizeWorkContext, WORK_CONTEXTS } from "@/lib/project-taxonomy";
+
 const entries = [
-  { slug: "beep", role: "Full-Stack & Flutter Developer", outcome: "Built a multi-role mobility and food-delivery platform for Nassau, combining a Flutter app, a Next.js operations console, and a NestJS backend with real-time trip updates, vendor-led delivery dispatch, and staff-reviewed onboarding.", service: "full-stack-development", device: "phone" },
+  { slug: "beep", organization: "Kodex Technologies", role: "Full-Stack & Flutter Developer", outcome: "Built a multi-role mobility and food-delivery platform for Nassau, combining a Flutter app, a Next.js operations console, and a NestJS backend with real-time trip updates, vendor-led delivery dispatch, and staff-reviewed onboarding.", service: "full-stack-development", device: "phone" },
   { slug: "campus-insight-ii-skans", organization: "Kodex Technologies", role: "Lead Android Developer · Kodex Technologies", outcome: "10,000+ Google Play downloads. Live Zoom classes, offline downloads, and device-bound access for SKANS.", service: "android-development", device: "phone" },
   { slug: "foxtserve", folder: "foxtserve-property-services", organization: "Kodex Technologies", role: "Full-Stack Developer · Kodex Technologies", outcome: "Live in the Kansas City metro with AI phone intake and a separate booking confirmation step.", service: "full-stack-development", device: "browser" },
   { slug: "foxtinn-hotel-operations", organization: "Kodex Technologies", role: "Full-Stack / Mobile Developer · Kodex Technologies", outcome: "A live multi-tenant hospitality platform spanning web operations and an iOS and Android app.", service: "full-stack-development", device: "browser" },
   { slug: "baby-sos-childcare", organization: "Kodex Technologies", role: "Flutter Developer · Kodex Technologies", outcome: "Available on the App Store, with caregiver discovery, SOS requests, bookings, messaging, and payments.", service: "flutter-development", device: "phone" },
-  { slug: "rabbet-paylink-fintech", role: "Android Developer", outcome: "Built OTP sign-in and Android payment workflows for the Egyptian market. The app has 1,000+ downloads on Google Play.", service: "android-development", device: "phone", store: "https://play.google.com/store/apps/details?id=com.raabett.paylink_android" },
+  { slug: "rabbet-paylink-fintech", organization: "Kodex Technologies", role: "Android Developer", outcome: "Built OTP sign-in and Android payment workflows for the Egyptian market. The app has 1,000+ downloads on Google Play.", service: "android-development", device: "phone", store: "https://play.google.com/store/apps/details?id=com.raabett.paylink_android" },
   { slug: "parrotpal-ai-calorie-tracker", role: "Android Developer", outcome: "Built a barcode scan-to-log flow for calorie tracking and meal logs.", service: "android-development", device: "phone" },
   { slug: "forsa-multivendor-ecommerce", role: "Android Developer", outcome: "Built the multi-vendor catalogue, cart, and checkout with REST APIs.", service: "android-development", device: "phone" },
   { slug: "jkl-therapy-medical", role: "Flutter Developer", outcome: "Built secure sign-in and the patient dashboard for a therapy app.", service: "flutter-development", device: "phone" },
@@ -32,10 +34,24 @@ const homeOrder = new Map([
   ["campus-insight-ii-skans", 4],
 ]);
 
-export function selectFeaturedWork<T extends { slug: string; isFeatured?: number | null }>(projects: T[]) {
+const homeGroups = [
+  { id: "kodex", label: "Kodex Technologies", detail: "Mobile apps, web platforms, and internal tools I built at Kodex." },
+  ...WORK_CONTEXTS.map(({ id, label, blurb }) => ({ id, label, detail: blurb })),
+  { id: "unassigned", label: "Other work", detail: null },
+];
+
+export function selectFeaturedWork<T extends { slug: string; isFeatured?: number | null; workContext?: string | null }>(projects: T[]) {
   const featured = projects.filter(({ isFeatured }) => Number(isFeatured) === 1);
   const candidates = featured.length ? featured : projects.slice(0, 6);
-  return candidates.toSorted((a, b) => (homeOrder.get(a.slug) ?? homeOrder.size) - (homeOrder.get(b.slug) ?? homeOrder.size));
+  const ordered = candidates.toSorted((a, b) => (homeOrder.get(a.slug) ?? homeOrder.size) - (homeOrder.get(b.slug) ?? homeOrder.size));
+  const groups = homeGroups.map((group) => ({ ...group, projects: [] as T[] }));
+  for (const project of ordered) {
+    const id = projectEditorial(project.slug)?.organization === "Kodex Technologies"
+      ? "kodex"
+      : normalizeWorkContext(project.workContext);
+    groups.find((group) => group.id === id)?.projects.push(project);
+  }
+  return groups.filter(({ projects }) => projects.length);
 }
 
 export function projectEditorial(slug: string) {

@@ -32,7 +32,7 @@ type SeedProject = {
   title: string;
   category: string;
   typeSlugs?: string[];
-  workContext?: "client" | "personal" | "unassigned";
+  workContext?: "client" | "personal" | "freelance" | "organization" | "unassigned";
   status?: "published" | "draft";
   isFeatured?: boolean;
   sortOrder?: number;

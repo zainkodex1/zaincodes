@@ -98,16 +98,16 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .work-index-copy { display: grid; gap: var(--space-1); min-width: 0; }
-.work-index-copy h3 { font-size: clamp(1.375rem, 2.55vw, 2.25rem); }
-.work-index-copy h3 a {
+.work-index-copy h4 { font-size: clamp(1.375rem, 2.55vw, 2.25rem); }
+.work-index-copy h4 a {
   display: inline-flex;
   align-items: baseline;
   gap: var(--space-1);
   padding-block: var(--space-1);
   min-height: var(--btn-h-sm);
 }
-.work-index-copy h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
-.work-index-copy h3 span { font: 400 0.875rem/1 var(--font-body); color: var(--muted); }
+.work-index-copy h4 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+.work-index-copy h4 span { font: 400 0.875rem/1 var(--font-body); color: var(--muted); }
 .work-summary { max-width: 52ch; text-wrap: pretty; }
 .work-index-copy .pg-ext a {
   justify-content: flex-start;
@@ -118,7 +118,7 @@
 }
 .work-index-copy .pg-ext a:hover { color: var(--fg); }
 .work-index-preview { min-width: 0; }
-.work-index > li:first-child h3 { font-size: clamp(1.625rem, 3.1vw, 2.75rem); }
+.work-index-lead h4 { font-size: clamp(1.625rem, 3.1vw, 2.75rem); }
 
 .resume-timeline h3, .resume-milestones h3, .stack-group h3 { font-size: var(--type-subhead); }
 .practice-section { background: var(--bg-soft); }

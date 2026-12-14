@@ -203,6 +203,7 @@
       "slug": "campus-insight-ii-skans",
       "title": "Campus Insight II (SKANS)",
       "category": "android",
+      "workContext": "organization",
       "description": "I built a native Android app for SKANS students and tutors. It brings classes, course materials, and offline video into one app with 10,000+ downloads on Google Play.",
       "longDescription": "I built Campus Insight II for SKANS students and tutors. Students can join live classes, stream lessons, open PDFs, and download videos for offline viewing. Tutors can record attendance and track course coverage. Role-based access and push notifications support both workflows.",
       "problem": "Students need access to classes and materials when connectivity varies. Tutors need a way to record attendance and track course coverage.",
@@ -247,6 +248,7 @@
       "slug": "rabbet-paylink-fintech",
       "title": "Rabbet (Paylink)",
       "category": "android",
+      "workContext": "organization",
       "description": "I built Android payment flows for the Egyptian market, including OTP authentication, transaction workflows, and clear error handling.",
       "longDescription": "Rabbet is a FinTech app for Android users in Egypt. I built the payment flow from OTP authentication through the transaction steps and handled errors in the app.",
       "problem": "A payment flow needs to guide users through authentication and show clearly when a transaction step fails.",
@@ -371,7 +373,7 @@
       "typeSlugs": [
         "mobile-app-development"
       ],
-      "workContext": "client",
+      "workContext": "organization",
       "isFeatured": true,
       "sortOrder": 3
     },
@@ -410,6 +412,7 @@
       "slug": "foxtinn-hotel-operations",
       "title": "FoxtInn",
       "category": "web",
+      "workContext": "organization",
       "description": "I built the web app, Node.js backend, and iOS and Android mobile app for hotel teams managing shifts, housekeeping, and guest requests.",
       "longDescription": "FoxtInn is a multi-tenant hotel workforce and operations platform. I owned the web app, Node.js backend, and iOS and Android mobile app. Hotel teams use it for scheduling, geofenced clock-ins, tasks, Smart Housekeeping, guest tickets, and chat. The platform includes Finance One dashboards, the FoxtVoice AI front desk, Guest Pulse, and Lala AI.\n\nApp Store: https://apps.apple.com/app/id6761507697",
       "problem": "Hotel teams need shared workflows for shifts, housekeeping, guest requests, and owner reporting across properties.",
@@ -494,7 +497,7 @@
       "slug": "foxtserve",
       "title": "FoxtServe",
       "category": "web",
-      "workContext": "unassigned",
+      "workContext": "organization",
       "typeSlugs": [
         "full-stack-development",
         "mobile-app-development",
@@ -548,7 +551,7 @@
       "imageFit": "contain",
       "isFeatured": true,
       "category": "web",
-      "workContext": "unassigned",
+      "workContext": "organization",
       "typeSlugs": [
         "full-stack-development",
         "mobile-app-development"
