@@ -87,7 +87,7 @@ export function ProjectCard({
   );
 }
 
-function ProjectLinks({ project }: { project: WorkItem }) {
+function ProjectLinks({ project, includeSource = true }: { project: WorkItem; includeSource?: boolean }) {
   const editorial = projectEditorial(project.slug);
   const store = isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
   const appStore = projectAppStoreLine(project.longDescription)?.[1];
@@ -95,7 +95,7 @@ function ProjectLinks({ project }: { project: WorkItem }) {
     isProjectLink(project.liveLink) ? { url: project.liveLink, label: "Live", icon: <Globe size={16} strokeWidth={1.8} aria-hidden /> } : null,
     store ? { url: store, label: projectStoreLabel(store), icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden /> } : null,
     appStore && appStore !== store ? { url: appStore, label: "App Store", icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden /> } : null,
-    isProjectLink(project.githubLink, "githubLink") ? { url: project.githubLink, label: "GitHub", icon: <SocialGlyph name="github" size={16} /> } : null,
+    includeSource && isProjectLink(project.githubLink, "githubLink") ? { url: project.githubLink, label: "GitHub", icon: <SocialGlyph name="github" size={16} /> } : null,
   ];
   if (!links.some(Boolean)) return null;
   return (
@@ -109,8 +109,6 @@ function ProjectLinks({ project }: { project: WorkItem }) {
 
 export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
   if (!projects.length) return null;
-  const featured = projects.filter((project) => Number(project.isFeatured) === 1);
-  const entries = featured.length ? featured : projects.slice(0, 6);
 
   return (
     <section className="home-section home-work" id="work" aria-labelledby="work-title">
@@ -123,15 +121,20 @@ export function WorkShowcase({ projects }: { projects: WorkItem[] }) {
           <Link className="text-link" href="/projects">All projects <span aria-hidden>↗</span></Link>
         </div>
         <ol className="work-index">
-          {entries.map((project, index) => (
+          {projects.map((project, index) => (
             <li key={project.slug}>
-              <Reveal className="work-index-row" delay={Math.min(index * 0.045, 0.18)}>
+              <Reveal className={index === 0 ? "work-index-row work-index-lead" : "work-index-row"} delay={Math.min(index * 0.045, 0.18)}>
                 <span className="work-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
                 <div className="work-index-copy">
                   <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
-                  <h3><Link href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></h3>
+                  <h3><Link href={`/portfolio/${project.slug}`}>{project.title} <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden /></Link></h3>
                   {project.description ? <p className="work-summary">{project.description}</p> : null}
-                  <ProjectLinks project={project} />
+                  {index === 0 ? (
+                    <Link className="text-link work-lead-link" href={`/portfolio/${project.slug}`}>
+                      View case study <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+                    </Link>
+                  ) : null}
+                  <ProjectLinks project={project} includeSource={false} />
                 </div>
                 <Link href={`/portfolio/${project.slug}`} className="work-index-preview" aria-label={`View ${project.title} case study`}>
                   <ProjectCover {...project} size="md" />

@@ -546,13 +546,14 @@
       "title": "Beep",
       "image": "/projects/beep/beep-ride-cover.png",
       "imageFit": "contain",
+      "isFeatured": true,
       "category": "web",
       "workContext": "unassigned",
       "typeSlugs": [
         "full-stack-development",
         "mobile-app-development"
       ],
-      "status": "draft",
+      "status": "published",
       "sortOrder": 11,
       "description": "I built a ride-sharing and food-delivery platform for Nassau, with one Flutter app for riders, drivers, and vendors and a web console for admins.",
       "longDescription": "Beep brings ride-sharing and food delivery into one Flutter app for Nassau, The Bahamas. I built the rider, driver, and vendor workflows, the NestJS backend, and the Next.js admin console.",

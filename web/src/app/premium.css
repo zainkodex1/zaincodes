@@ -151,6 +151,19 @@ h3, h4 { font-size: var(--type-subhead); }
 .home-work .text-link { color: var(--signal-6); }
 .work-index-row { padding-block: var(--space-4); gap: var(--space-4); }
 .work-index-preview { display: block; }
+.work-index-lead {
+  padding: var(--space-4);
+  background: var(--bg-elevated);
+  border: var(--hairline);
+  border-radius: var(--radius);
+}
+.work-index > li:first-child { border-top: 0; }
+.work-index > li:nth-child(2) { margin-top: var(--space-4); }
+.work-index-copy h3 svg { flex: none; color: var(--muted); }
+.work-lead-link { justify-self: start; }
+@media (min-width: 1001px) {
+  .work-index-lead { grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 56%); }
+}
 .pg-filter-select { min-height: var(--btn-h-sm); }
 .work-index-number { font-size: clamp(2rem, 4vw, 4rem); }
 .work-index-copy h3 { font-size: clamp(1.2rem, 2.4vw, 1.9rem); }

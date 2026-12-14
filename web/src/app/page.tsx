@@ -10,6 +10,7 @@ import { WorkShowcase } from "@/components/WorkShowcase";
 import { getHomeContent, listPublishedProjects, listPublishedServices } from "@/lib/content";
 import { StructuredData } from "@/components/StructuredData";
 import { SITE_URL } from "@/lib/site";
+import { selectFeaturedWork } from "@/lib/project-editorial";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function HomePage() {
   }
   const hero = content.hero;
   const about = content.about;
+  const featuredWork = selectFeaturedWork(projects);
   const linkedin = content.social.find((profile) =>
     profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
   )?.url || "https://www.linkedin.com/in/zainsaeeddeveloper/";
@@ -51,7 +53,7 @@ export default async function HomePage() {
   return (
     <main className="portfolio-home">
       <StructuredData data={{ "@context": "https://schema.org", "@type": "ItemList",
-        itemListElement: projects.map(({ slug, title }, index) => ({
+        itemListElement: featuredWork.map(({ slug, title }, index) => ({
           "@type": "ListItem", position: index + 1, name: title, url: `${SITE_URL}/portfolio/${slug}`,
         })),
       }} />
@@ -65,7 +67,7 @@ export default async function HomePage() {
         projectCount={projects.length}
       />
 
-      <WorkShowcase projects={projects} />
+      <WorkShowcase projects={featuredWork} />
       <ServicesShowcase
         services={services.map((s) => ({
           slug: s.slug,
