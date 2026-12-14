@@ -2,7 +2,7 @@
 
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { parseVideoUrl } from "@/lib/media";
 import { resolveCategory } from "@/lib/project-taxonomy";
@@ -75,7 +75,7 @@ export function ProjectBanner({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [rotationPaused, setRotationPaused] = useState(false);
-  const paused = hovered || focused || rotationPaused;
+  const paused = (!caseStudyHref && hovered) || focused || rotationPaused;
   const [inView, setInView] = useState(true);
   const [broken, setBroken] = useState<Record<string, true>>({});
   const [playerOpen, setPlayerOpen] = useState(false);
@@ -150,7 +150,7 @@ export function ProjectBanner({
         style={{ ["--pbanner-aspect" as string]: aspectCss(aspect) }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        onFocusCapture={() => setFocused(true)}
+        onFocusCapture={(event) => setFocused(!caseStudyHref || event.target.matches(".pbanner-case-link:focus-visible"))}
         onBlurCapture={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
         }}
@@ -236,17 +236,16 @@ export function ProjectBanner({
         {interactive && multi && caseStudyHref ? (
           <div className="pbanner-controls" role="group" aria-label={`${title} covers`}>
             {autoplay && !reduceMotion ? (
-              <button type="button" aria-label={rotationPaused ? "Resume cover rotation" : "Pause cover rotation"}
-                onClick={() => setRotationPaused(!rotationPaused)}>
+              <button type="button" aria-pressed={!rotationPaused}
+                onClick={() => setRotationPaused((current) => !current)}>
                 {rotationPaused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+                Auto-slide <span aria-hidden>{rotationPaused ? "Off" : "On"}</span>
               </button>
-            ) : null}
-            {slides.map((url, index) => (
-              <button key={url} type="button" aria-label={`Show ${title} cover ${index + 1}`}
-                aria-pressed={idx === index} onClick={() => setIdx(index)}>
-                <span aria-hidden>{index + 1}</span>
+            ) : (
+              <button type="button" onClick={next}>
+                Next cover <ArrowRight size={16} aria-hidden />
               </button>
-            ))}
+            )}
           </div>
         ) : interactive && multi ? (
           <div className="pbanner-dots" onClick={(e) => e.preventDefault()}>
