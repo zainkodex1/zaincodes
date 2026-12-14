@@ -12,6 +12,7 @@ import { StructuredData } from "@/components/StructuredData";
 import { Reveal } from "@/components/motion/Reveal";
 import { getProjectBySlug, listPublishedProjects } from "@/lib/content";
 import { parseVideoUrl } from "@/lib/media";
+import { defaultProjectMedia } from "@/lib/project-media";
 import { categoryMetaLabel, resolveCategory } from "@/lib/project-taxonomy";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
 
@@ -25,6 +26,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project" };
+  const coverUrl = project.coverUrl || defaultProjectMedia(project)?.cover.url;
   return {
     title: `${project.title} Case Study`,
     description: project.description || project.longDescription || undefined,
@@ -33,9 +35,9 @@ export async function generateMetadata({
       title: project.title,
       description: project.description || undefined,
       url: `/portfolio/${slug}`,
-      images: project.coverUrl ? [project.coverUrl] : [OG_COVER],
+      images: coverUrl ? [coverUrl] : [OG_COVER],
     },
-    twitter: { card: "summary_large_image", images: [project.coverUrl || OG_COVER.url] },
+    twitter: { card: "summary_large_image", images: [coverUrl || OG_COVER.url] },
   };
 }
 
@@ -55,9 +57,11 @@ export default async function ProjectDetailPage({
   const related = all.filter((p) => p.slug !== project.slug).slice(0, 3);
 
   const editorial = projectEditorial(slug);
-  const cover = project.coverUrl || project.thumbnailUrl || null;
+  const bundledMedia = defaultProjectMedia(project);
+  const coverUrl = project.coverUrl || project.thumbnailUrl;
+  const cover = coverUrl ? { url: coverUrl } : bundledMedia?.cover ?? null;
   const screenshots = project.screenshots.filter((image, index, all) => all.findIndex(({ url }) => url === image.url) === index);
-  const images = arrangeProjectMedia(slug, cover, screenshots);
+  const images = arrangeProjectMedia(slug, cover, bundledMedia?.screenshots ?? screenshots);
 
   const tech = (project.technologies as string[] | null) || [];
   const features = (project.features as string[] | null) || [];
@@ -79,7 +83,7 @@ export default async function ProjectDetailPage({
     description: project.description,
     url: `${SITE_URL}/portfolio/${project.slug}`,
     author: { "@id": `${SITE_URL}/#person` },
-    image: new URL(project.coverUrl || OG_COVER.url, SITE_URL).href,
+    image: new URL(project.coverUrl || bundledMedia?.cover.url || OG_COVER.url, SITE_URL).href,
     sameAs: [liveLink, storeLink, githubLink, appStoreLink].filter(Boolean),
   };
 

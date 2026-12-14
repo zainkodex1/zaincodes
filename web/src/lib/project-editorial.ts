@@ -73,14 +73,16 @@ export function projectSlotUrl(slug: string, slot: number) {
   return entry ? `/projects/${entry.folder || entry.slug}/thumb-${slot}.svg` : null;
 }
 
-export function arrangeProjectMedia<T extends { url: string; alt?: string | null }>(slug: string, cover: string | null, screenshots: T[]) {
+type ProjectImage = { url: string; alt?: string | null };
+
+export function arrangeProjectMedia(slug: string, cover: ProjectImage | null, screenshots: ProjectImage[]) {
   const placeholder = projectSlotUrl(slug, 1);
-  const slots: Array<{ url: string; alt?: string | null } | null> = placeholder ? [null, null, null] : [];
+  const slots: Array<ProjectImage | null> = placeholder ? [null, null, null] : [];
   const rest = [];
-  if (cover) slots[0] = { url: cover };
+  if (cover) slots[0] = cover;
 
   for (const image of screenshots) {
-    if (image.url === cover) continue;
+    if (image.url === cover?.url) continue;
     const path = image.url.split("?")[0];
     const match = path.match(/\/thumb-([1-3])\.[^/]+$/);
     const index = match && placeholder && path.startsWith(placeholder.slice(0, -11)) ? Number(match[1]) - 1 : -1;

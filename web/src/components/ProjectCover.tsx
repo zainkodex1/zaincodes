@@ -3,6 +3,7 @@ import { ProjectBanner } from "@/components/ProjectBanner";
 import { ProjectPlaceholder } from "@/components/ProjectPlaceholder";
 import { ProjectThumbnail } from "@/components/ProjectThumbnail";
 import { projectEditorial } from "@/lib/project-editorial";
+import { defaultProjectMedia } from "@/lib/project-media";
 import { resolveCategory } from "@/lib/project-taxonomy";
 
 type CoverProps = Omit<ComponentProps<typeof ProjectBanner>, "fallback" | "bannerAspect"> & {
@@ -19,11 +20,14 @@ export function ProjectCover({ slug, numeral, typeSlugs, technologies, ...media 
       ? "phone"
       : "browser");
   const categoryLabel = media.category ? resolveCategory(media.category).label : null;
+  const bundledCover = defaultProjectMedia({ ...media, slug })?.cover;
 
   return (
     <div className="project-cover">
       <ProjectBanner
         {...media}
+        coverUrl={bundledCover?.url ?? media.coverUrl}
+        coverAlt={bundledCover?.alt ?? media.coverAlt}
         bannerAspect="16/10"
         fallback={
           <ProjectThumbnail slug={slug} title={media.title} fallback={

@@ -15,6 +15,7 @@ import {
 } from "@/lib/showcase";
 
 type Props = ShowcaseProject & {
+  coverAlt?: string;
   size?: "sm" | "md" | "lg";
   interactive?: boolean;
   className?: string;
@@ -25,6 +26,7 @@ export function ProjectBanner({
   title,
   category,
   coverUrl,
+  coverAlt,
   thumbnailUrl,
   videoUrl,
   videoPosterUrl,
@@ -212,7 +214,7 @@ export function ProjectBanner({
             <img
               key={activeOk}
               src={activeOk}
-              alt={`${title} banner`}
+              alt={activeOk === coverUrl && coverAlt ? coverAlt : `${title} banner`}
               className={`pbanner-img ${showScroll ? "pbanner-scroll-img" : ""}`}
               loading="lazy"
               onError={() => setBroken((b) => ({ ...b, [activeOk]: true }))}
