@@ -24,6 +24,19 @@ type EditorialProject = {
 
 const bySlug = new Map<string, EditorialProject>(entries.map((entry) => [entry.slug, entry]));
 const galleryOrder = new Map<string, number>(entries.map(({ slug }, index) => [slug, index]));
+const homeOrder = new Map([
+  ["beep", 0],
+  ["baby-sos-childcare", 1],
+  ["foxtinn-hotel-operations", 2],
+  ["foxtserve", 3],
+  ["campus-insight-ii-skans", 4],
+]);
+
+export function selectFeaturedWork<T extends { slug: string; isFeatured?: number | null }>(projects: T[]) {
+  const featured = projects.filter(({ isFeatured }) => Number(isFeatured) === 1);
+  const candidates = featured.length ? featured : projects.slice(0, 6);
+  return candidates.toSorted((a, b) => (homeOrder.get(a.slug) ?? homeOrder.size) - (homeOrder.get(b.slug) ?? homeOrder.size));
+}
 
 export function projectEditorial(slug: string) {
   return bySlug.get(slug);
