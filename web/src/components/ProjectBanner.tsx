@@ -52,7 +52,7 @@ export function ProjectBanner({
   const aspect = normalizeBannerAspect(bannerAspect);
   const autoplay = isTruthyFlag(showcaseAutoplay);
   const scroll = isTruthyFlag(scrollPreview);
-  const interval = Math.max(2200, Number(slideshowIntervalMs) || 4200);
+  const interval = Math.max(1500, Number(slideshowIntervalMs) || 4200);
   const reduceMotion = useReducedMotion();
 
   const slides = useMemo(
@@ -85,7 +85,7 @@ export function ProjectBanner({
 
   // Slideshow mode always allows multi-image controls when >1. Custom only cycles when autoplay is on.
   const multi =
-    slides.length > 1 && (mode === "slideshow" || (mode === "custom" && autoplay));
+    slides.length > 1 && (mode === "slideshow" || (mode === "custom" && (autoplay || Boolean(caseStudyHref))));
   const active = slides[idx] || slides[0] || null;
   const activeOk = active && !broken[active] ? active : null;
   const activeAlt = activeOk === coverUrl ? coverAlt : screenshots?.find(({ url }) => url === activeOk)?.alt;
@@ -199,7 +199,7 @@ export function ProjectBanner({
                 </button>
               </>
             )
-          ) : activeOk && fit === "contain" && slides.length >= 3 ? (
+          ) : activeOk && fit === "contain" && slides.length >= 3 && !caseStudyHref ? (
             <div className="pbanner-collage">
               {[
                 { url: slides[(idx + slides.length - 1) % slides.length], role: "left" },

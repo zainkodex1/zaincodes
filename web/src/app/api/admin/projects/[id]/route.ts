@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { ensureSchema, getDb } from "@/db/client";
@@ -14,7 +14,7 @@ const patchSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   category: z.string().min(1).max(64).optional(),
   typeSlugs: z.array(z.string().min(1).max(64)).min(1).optional(),
-  workContext: z.enum(["client", "personal", "unassigned"]).optional(),
+  workContext: z.enum(["personal", "freelance", "client", "organization", "unassigned"]).optional(),
   needsGroupReview: z.union([z.boolean(), z.number()]).optional(),
   categoryIcon: z.string().max(40).nullable().optional(),
   description: z.string().max(1000).nullable().optional(),
@@ -82,13 +82,12 @@ export async function PATCH(
       await syncProjectTypeLinks(id, typeSlugs);
     }
 
-    const nextContext = workContext ?? existing.workContext;
     const nextNeedsReview =
       needsGroupReview !== undefined
         ? toFlag(needsGroupReview)
         : workContext === "unassigned"
           ? 1
-          : workContext === "client" || workContext === "personal"
+          : workContext
             ? 0
             : existing.needsGroupReview;
 
@@ -107,23 +106,20 @@ export async function PATCH(
       .where(eq(projects.id, id))
       .returning();
 
-    // Never wipe media unless screenshots array is explicitly provided.
+    // Replace the gallery in one statement so a failed insert leaves the previous images intact.
     if (screenshots) {
-      await db.delete(projectImages).where(eq(projectImages.projectId, id));
-      if (screenshots.length) {
-        await db.insert(projectImages).values(
-          screenshots.map((url, idx) => ({
-            projectId: id,
-            url,
-            alt: `${updated.title} ${idx + 1}`,
-            sortOrder: idx,
-            isCover: idx === 0,
-          })),
-        );
-      }
+      await db.execute(sql`
+        WITH removed AS (
+          DELETE FROM ${projectImages} WHERE ${projectImages.projectId} = ${id}
+        )
+        INSERT INTO ${projectImages} (project_id, url, alt, sort_order, is_cover)
+        SELECT ${id}::int, image.url, ${updated.title} || ' ' || image.position,
+          (image.position - 1)::int, image.position = 1
+        FROM jsonb_array_elements_text(${JSON.stringify(screenshots)}::jsonb)
+          WITH ORDINALITY AS image(url, position)
+      `);
     }
 
-    void nextContext;
     const { revalidateSiteSurfaces } = await import("@/lib/cms-revalidate");
     revalidateSiteSurfaces({ projectSlug: updated.slug });
     return apiOk({ project: { ...updated, typeSlugs: typeSlugs || undefined } });
