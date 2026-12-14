@@ -8,6 +8,7 @@ import { BlogSetupPanel } from "@/components/admin/BlogSetupPanel";
 import { BlogTrafficPanel } from "@/components/admin/BlogTrafficPanel";
 import { ProjectBanner } from "@/components/ProjectBanner";
 import { adminFetch } from "@/lib/admin-client";
+import { broadcastCmsUpdate } from "@/lib/live-sync";
 import { DEFAULT_FOXTINN_INTERVAL_MS, defaultProjectMedia } from "@/lib/project-media";
 import type { projects as projectRows, services as serviceRows } from "@/db/schema";
 import type { getHomeContent } from "@/lib/content";
@@ -150,7 +151,10 @@ export default function AdminPage() {
     });
     setBusy(false);
     setNotice(res.ok ? "Hero saved — visible on public home." : data.error?.message || "Save failed");
-    if (res.ok) setContent(data.content);
+    if (res.ok) {
+      setContent(data.content);
+      broadcastCmsUpdate("hero");
+    }
   }
 
   async function saveAbout(e: FormEvent<HTMLFormElement>) {
@@ -181,7 +185,10 @@ export default function AdminPage() {
     });
     setBusy(false);
     setNotice(res.ok ? "About/contact/settings saved." : data.error?.message || "Save failed");
-    if (res.ok) setContent(data.content);
+    if (res.ok) {
+      setContent(data.content);
+      broadcastCmsUpdate("about");
+    }
   }
 
   function emptyToNull(v: FormDataEntryValue | null | undefined) {
@@ -421,6 +428,14 @@ export default function AdminPage() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
+      features: String(fd.get("features") || "")
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      highlights: String(fd.get("highlights") || "")
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
       coverUrl: emptyToNull(editingProject.coverUrl),
       thumbnailUrl: emptyToNull(editingProject.thumbnailUrl),
       videoUrl: emptyToNull(editingProject.videoUrl),
@@ -451,9 +466,25 @@ export default function AdminPage() {
       },
     );
     setBusy(false);
-    setNotice(res.ok ? "Project saved." : data.error?.message || "Save failed");
+    setNotice(res.ok ? "Project saved — live site updated." : data.error?.message || "Save failed");
     if (res.ok) {
       setEditingProject(null);
+      broadcastCmsUpdate("projects");
+      await refresh();
+    }
+  }
+
+  async function toggleProjectStatus(project: { id: number; title: string; status?: string | null }) {
+    const nextStatus = project.status === "published" ? "draft" : "published";
+    setBusy(true);
+    const { res, data } = await adminFetch(`/api/admin/projects/${project.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    setBusy(false);
+    setNotice(res.ok ? `“${project.title}” is now ${nextStatus}.` : data.error?.message || "Status update failed");
+    if (res.ok) {
+      broadcastCmsUpdate("projects");
       await refresh();
     }
   }
@@ -468,6 +499,7 @@ export default function AdminPage() {
     setNotice(res.ok ? `Deleted “${project.title}”.` : data.error?.message || "Delete failed");
     if (res.ok) {
       if (editingProject?.id === project.id) setEditingProject(null);
+      broadcastCmsUpdate("projects");
       await refresh();
     }
   }
@@ -769,8 +801,33 @@ export default function AdminPage() {
                 onSubmit={saveProject}
               >
                 <h3 style={{ margin: 0 }}>{editingProject.id ? "Edit project" : "Create project"}</h3>
-                <label>Title<input name="title" defaultValue={editingProject.title || ""} required /></label>
-                <label>Slug<input name="slug" defaultValue={editingProject.slug || ""} required /></label>
+                <label>
+                  Title
+                  <input
+                    name="title"
+                    value={editingProject.title || ""}
+                    onChange={(e) => {
+                      const nextTitle = e.target.value;
+                      const prevAutoSlug = slugifyCategory(editingProject.title || "");
+                      const shouldAutoSlug = !editingProject.id && (!editingProject.slug || editingProject.slug === prevAutoSlug);
+                      setEditingProject({
+                        ...editingProject,
+                        title: nextTitle,
+                        ...(shouldAutoSlug ? { slug: slugifyCategory(nextTitle) } : {}),
+                      });
+                    }}
+                    required
+                  />
+                </label>
+                <label>
+                  Slug
+                  <input
+                    name="slug"
+                    value={editingProject.slug || ""}
+                    onChange={(e) => setEditingProject({ ...editingProject, slug: e.target.value })}
+                    required
+                  />
+                </label>
 
                 <div className="admin-taxonomy-panel">
                   <h4>Project taxonomy</h4>
@@ -926,6 +983,24 @@ export default function AdminPage() {
                   <input
                     name="technologies"
                     defaultValue={Array.isArray(editingProject.technologies) ? editingProject.technologies.join(", ") : ""}
+                  />
+                </label>
+                <label>
+                  Key features (one per line)
+                  <textarea
+                    name="features"
+                    rows={3}
+                    placeholder="Offline sync&#10;Role-based access control"
+                    defaultValue={Array.isArray(editingProject.features) ? editingProject.features.join("\n") : ""}
+                  />
+                </label>
+                <label>
+                  Highlights / outcomes (one per line)
+                  <textarea
+                    name="highlights"
+                    rows={3}
+                    placeholder="10,000+ Play Store installs&#10;99.9% crash-free sessions"
+                    defaultValue={Array.isArray(editingProject.highlights) ? editingProject.highlights.join("\n") : ""}
                   />
                 </label>
                 <div className="admin-showcase-panel">
@@ -1259,6 +1334,14 @@ export default function AdminPage() {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
                   {p.status === "published" ? <Link className="btn btn-secondary btn-sm" href={`/portfolio/${p.slug}`}>View project</Link> : null}
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => toggleProjectStatus(p)}
+                  >
+                    {p.status === "published" ? "Move to draft" : "Publish"}
+                  </button>
                   <button className="btn btn-secondary btn-sm" type="button" onClick={() => openProjectEditor(p)}>
                     Edit
                   </button>

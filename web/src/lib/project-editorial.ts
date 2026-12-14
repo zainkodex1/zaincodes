@@ -43,7 +43,7 @@ const homeGroups = [
 export function selectFeaturedWork<T extends { slug: string; isFeatured?: number | null; workContext?: string | null }>(projects: T[]) {
   const featured = projects.filter(({ isFeatured }) => Number(isFeatured) === 1);
   const candidates = featured.length ? featured : projects.slice(0, 6);
-  const ordered = candidates.toSorted((a, b) => (homeOrder.get(a.slug) ?? homeOrder.size) - (homeOrder.get(b.slug) ?? homeOrder.size));
+  const ordered = [...candidates].sort((a, b) => (homeOrder.get(a.slug) ?? homeOrder.size) - (homeOrder.get(b.slug) ?? homeOrder.size));
   const groups = homeGroups.map((group) => ({ ...group, projects: [] as T[] }));
   for (const project of ordered) {
     const id = projectEditorial(project.slug)?.organization === "Kodex Technologies"
@@ -63,7 +63,7 @@ export function projectAppStoreLine(description?: string | null) {
 }
 
 export function orderGallery<T extends { slug: string }>(projects: T[]): T[] {
-  return projects.toSorted((first, second) =>
+  return [...projects].sort((first, second) =>
     (galleryOrder.get(first.slug) ?? entries.length) - (galleryOrder.get(second.slug) ?? entries.length),
   );
 }
