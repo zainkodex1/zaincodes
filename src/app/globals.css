@@ -75,7 +75,7 @@
   --hairline: 1px solid var(--border);
   --ease: cubic-bezier(.22, 1, .36, 1);
   --motion-fast: 180ms;
-  --motion-reveal: 560ms;
+  --motion-reveal: 350ms;
   --focus-outline: var(--accent-ink);
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
   --accent-cyan: var(--accent-ink);

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  let content: Awaited<ReturnType<typeof getHomeContent>> = {
+  const emptyContent = {
     hero: null,
     about: null,
     contact: null,
@@ -33,16 +33,12 @@ export default async function HomePage() {
     experience: [],
     education: [],
     featuredProjects: [],
-  } as unknown as Awaited<ReturnType<typeof getHomeContent>>;
-  let projects: Awaited<ReturnType<typeof listPublishedProjects>> = [];
-  let services: Awaited<ReturnType<typeof listPublishedServices>> = [];
-  try {
-    content = await getHomeContent();
-    projects = await listPublishedProjects();
-    services = await listPublishedServices();
-  } catch {
-    // Keep homepage renderable if local DB is warming or locked.
-  }
+  };
+  const content = await getHomeContent().catch(() => emptyContent);
+  const [projects, services] = content === emptyContent ? [[], []] : await Promise.all([
+    listPublishedProjects().catch(() => []),
+    listPublishedServices().catch(() => []),
+  ]);
   const hero = content.hero;
   const about = content.about;
   const featuredWork = selectFeaturedWork(projects);
@@ -53,7 +49,7 @@ export default async function HomePage() {
   return (
     <main className="portfolio-home">
       <StructuredData data={{ "@context": "https://schema.org", "@type": "ItemList",
-        itemListElement: featuredWork.map(({ slug, title }, index) => ({
+        itemListElement: featuredWork.flatMap(({ projects }) => projects).map(({ slug, title }, index) => ({
           "@type": "ListItem", position: index + 1, name: title, url: `${SITE_URL}/portfolio/${slug}`,
         })),
       }} />
@@ -67,7 +63,7 @@ export default async function HomePage() {
         projectCount={projects.length}
       />
 
-      <WorkShowcase projects={featuredWork} />
+      <WorkShowcase groups={featuredWork} />
       <ServicesShowcase
         services={services.map((s) => ({
           slug: s.slug,

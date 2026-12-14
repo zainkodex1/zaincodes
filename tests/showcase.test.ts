@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { normalizeShowcaseMode, resolveShowcaseSlides } from "@/lib/showcase";
+import { selectFeaturedWork } from "@/lib/project-editorial";
+
+describe("selectFeaturedWork", () => {
+  it("keeps Beep first within Kodex and puts future CMS projects in their own groups", () => {
+    const groups = selectFeaturedWork([
+      { slug: "campus-insight-ii-skans", workContext: "client", isFeatured: 1 },
+      { slug: "independent-app", workContext: "personal", isFeatured: 1 },
+      { slug: "direct-engagement", workContext: "freelance", isFeatured: 1 },
+      { slug: "beep", workContext: "unassigned", isFeatured: 1 },
+      { slug: "not-featured", workContext: "personal", isFeatured: 0 },
+    ]);
+    expect(groups.map(({ id, projects }) => [id, projects.map(({ slug }) => slug)])).toEqual([
+      ["kodex", ["beep", "campus-insight-ii-skans"]],
+      ["personal", ["independent-app"]],
+      ["freelance", ["direct-engagement"]],
+    ]);
+  });
+});
 
 describe("resolveShowcaseSlides", () => {
   const shots = [{ url: "/a.png" }, { url: "/b.png" }, { url: "/c.png" }];
