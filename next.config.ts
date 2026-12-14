@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // Keep native/server-only packages out of the client bundle.
   serverExternalPackages: ["@electric-sql/pglite", "@neondatabase/serverless", "@aws-sdk/client-s3"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  compress: true,
+  poweredByHeader: false,
 };
 
 async function loadConfig(): Promise<NextConfig> {

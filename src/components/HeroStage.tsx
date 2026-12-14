@@ -4,13 +4,8 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { LahoreClock } from "@/components/TimeZoneHelper";
 
 const DEFAULT_BADGE = "Available for custom software & remote development";
-const LEGACY_BADGES = new Set(["Available for new mobile projects"]);
 const DEFAULT_HEADLINE = "Full-Stack Software Engineer";
-const LEGACY_HEADLINES = new Set([
-  "Android & Flutter Mobile Application Developer",
-  "Full-Stack Developer for Mobile & Web Apps",
-  "Full-Stack Developer for Mobile, Web & Custom Software",
-]);
+const DEFAULT_GREETING = "Hi, I'm Zain Saeed";
 const DEFAULT_SUBHEADLINE =
   "Designing and shipping production mobile apps (Android & Flutter), React/Next.js web platforms, desktop tools, and custom software with AI-assisted engineering. Working remotely worldwide—including Campus Insight II with 10,000+ Google Play installs.";
 
@@ -19,27 +14,40 @@ export function HeroStage({
   linkedinUrl,
   badge,
   badgeEnabled,
+  greeting,
   headline,
   subheadline,
+  statApps,
+  statYears,
+  statSatisfaction,
   projectCount,
 }: {
   avatarUrl?: string | null;
   linkedinUrl?: string;
   badge?: string | null;
   badgeEnabled: boolean;
+  greeting?: string | null;
   headline?: string | null;
   subheadline?: string | null;
+  statApps?: number | null;
+  statYears?: number | null;
+  statSatisfaction?: number | null;
   projectCount: number;
 }) {
   const rawPortrait = avatarUrl?.trim();
   const portrait = !rawPortrait || rawPortrait === "/Profile.webp" ? "/profile-studio.jpg" : rawPortrait;
   const customPortrait = portrait !== "/profile-studio.jpg";
-  const rawBadge = badge?.trim();
-  const badgeText = !rawBadge || LEGACY_BADGES.has(rawBadge) ? DEFAULT_BADGE : rawBadge;
-  const rawHeadline = headline?.trim();
-  const heroTitle = !rawHeadline || LEGACY_HEADLINES.has(rawHeadline) ? DEFAULT_HEADLINE : rawHeadline;
+  const badgeText = badge?.trim() || DEFAULT_BADGE;
+  const heroGreeting = greeting?.trim() || DEFAULT_GREETING;
+  const heroTitle = headline?.trim() || DEFAULT_HEADLINE;
   const heroLead = subheadline?.trim() || DEFAULT_SUBHEADLINE;
-  const deliveredLabel = projectCount > 20 ? `${projectCount}+` : "20+";
+  const yearsLabel = statYears && statYears > 0 ? `${statYears}+` : "4+";
+  const deliveredLabel =
+    statApps && statApps > 0 ? `${statApps}+` : projectCount > 20 ? `${projectCount}+` : "20+";
+  const satisfactionLabel =
+    statSatisfaction && statSatisfaction > 0 ? `${statSatisfaction}%` : "Remote";
+  const satisfactionCaption =
+    statSatisfaction && statSatisfaction > 0 ? "Client satisfaction & delivery" : "Working with teams worldwide";
 
   return (
     <section className="home-hero container" aria-labelledby="hero-title">
@@ -50,7 +58,7 @@ export function HeroStage({
             {badgeText}
           </p>
         ) : null}
-        <p className="hero-name">Hi, I&apos;m Zain Saeed</p>
+        <p className="hero-name">{heroGreeting}</p>
         <h1 id="hero-title">{heroTitle}</h1>
         <p className="hero-stack">
           Mobile Apps (Android &amp; Flutter) · Web (React / Next.js) · Node.js · Desktop &amp; Custom Software
@@ -114,7 +122,7 @@ export function HeroStage({
           <span>Google Play downloads for Campus Insight II</span>
         </li>
         <li>
-          <strong>4+</strong>
+          <strong>{yearsLabel}</strong>
           <span>years shipping production apps</span>
         </li>
         <li>
@@ -122,8 +130,8 @@ export function HeroStage({
           <span>Projects delivered across mobile &amp; web</span>
         </li>
         <li>
-          <strong>Remote</strong>
-          <span>Working with teams worldwide</span>
+          <strong>{satisfactionLabel}</strong>
+          <span>{satisfactionCaption}</span>
         </li>
       </ul>
     </section>

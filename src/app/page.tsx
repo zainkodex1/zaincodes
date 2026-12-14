@@ -56,9 +56,13 @@ export default async function HomePage() {
       <HeroStage
         badge={hero?.badge}
         badgeEnabled={hero?.badgeEnabled == null ? true : Number(hero.badgeEnabled) !== 0}
+        greeting={hero?.greeting}
         headline={hero?.title}
         subheadline={hero?.description}
         avatarUrl={hero?.avatarUrl}
+        statApps={hero?.statApps}
+        statYears={hero?.statYears}
+        statSatisfaction={hero?.statSatisfaction}
         linkedinUrl={linkedin}
         projectCount={projects.length}
       />

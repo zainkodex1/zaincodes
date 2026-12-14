@@ -109,10 +109,11 @@ html[data-theme="dark"] {
 @media (min-width: 1320px) { :root { --gutter: 56px; } }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   min-height: 100%;
+  overflow-x: clip;
   color: var(--fg);
   background: var(--bg);
   font-family: var(--font-body);
@@ -1970,7 +1971,17 @@ select, textarea {
 }
 @media (max-width: 900px) {
   .admin-shell { grid-template-columns: 1fr; }
-  .admin-side { flex-direction: row; flex-wrap: wrap; }
+  .admin-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem;
+    gap: 0.35rem;
+  }
+  .admin-side button { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+  .admin-main { padding: 1rem; }
+  .admin-card { padding: 1rem; }
 }
 
 /* Loader */

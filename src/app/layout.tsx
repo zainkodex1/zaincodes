@@ -5,6 +5,7 @@ import { getHomeContent } from "@/lib/content";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { CmsLiveSync } from "@/components/CmsLiveSync";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { OG_COVER, SITE_NAME, SITE_URL } from "@/lib/site";
 import { StructuredData } from "@/components/StructuredData";
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#person` } },
         ] }} />
         <ThemeProvider>
+          <CmsLiveSync />
           <div className="site-shell">
             <SiteHeader hasResume={hasResume} social={social} />
             {children}
