@@ -1,6 +1,8 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
+import Link from "next/link";
+import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { parseVideoUrl } from "@/lib/media";
 import { resolveCategory } from "@/lib/project-taxonomy";
@@ -16,6 +18,7 @@ import {
 
 type Props = ShowcaseProject & {
   coverAlt?: string;
+  caseStudyHref?: string;
   size?: "sm" | "md" | "lg";
   interactive?: boolean;
   className?: string;
@@ -27,6 +30,7 @@ export function ProjectBanner({
   category,
   coverUrl,
   coverAlt,
+  caseStudyHref,
   thumbnailUrl,
   videoUrl,
   videoPosterUrl,
@@ -68,7 +72,10 @@ export function ProjectBanner({
 
   const video = useMemo(() => parseVideoUrl(videoUrl), [videoUrl]);
   const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [rotationPaused, setRotationPaused] = useState(false);
+  const paused = hovered || focused || rotationPaused;
   const [inView, setInView] = useState(true);
   const [broken, setBroken] = useState<Record<string, true>>({});
   const [playerOpen, setPlayerOpen] = useState(false);
@@ -81,6 +88,7 @@ export function ProjectBanner({
     slides.length > 1 && (mode === "slideshow" || (mode === "custom" && autoplay));
   const active = slides[idx] || slides[0] || null;
   const activeOk = active && !broken[active] ? active : null;
+  const activeAlt = activeOk === coverUrl ? coverAlt : screenshots?.find(({ url }) => url === activeOk)?.alt;
   const poster =
     (videoPosterUrl && !broken[videoPosterUrl] ? videoPosterUrl : null) ||
     (coverUrl && !broken[coverUrl] ? coverUrl : null) ||
@@ -140,11 +148,11 @@ export function ProjectBanner({
         ref={rootRef}
         className={`pbanner pbanner-${size} ${className}`}
         style={{ ["--pbanner-aspect" as string]: aspectCss(aspect) }}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocusCapture={() => setFocused(true)}
         onBlurCapture={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
         }}
       >
         <div
@@ -214,7 +222,7 @@ export function ProjectBanner({
             <img
               key={activeOk}
               src={activeOk}
-              alt={activeOk === coverUrl && coverAlt ? coverAlt : `${title} banner`}
+              alt={activeAlt || `${title} banner`}
               className={`pbanner-img ${showScroll ? "pbanner-scroll-img" : ""}`}
               loading="lazy"
               onError={() => setBroken((b) => ({ ...b, [activeOk]: true }))}
@@ -222,9 +230,25 @@ export function ProjectBanner({
           ) : (
             fallback ?? <Placeholder title={title} category={category} />
           )}
+          {caseStudyHref ? <Link href={caseStudyHref} className="pbanner-case-link" aria-label={`View ${title} case study`} /> : null}
         </div>
 
-        {interactive && multi ? (
+        {interactive && multi && caseStudyHref ? (
+          <div className="pbanner-controls" role="group" aria-label={`${title} covers`}>
+            {autoplay && !reduceMotion ? (
+              <button type="button" aria-label={rotationPaused ? "Resume cover rotation" : "Pause cover rotation"}
+                onClick={() => setRotationPaused(!rotationPaused)}>
+                {rotationPaused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+              </button>
+            ) : null}
+            {slides.map((url, index) => (
+              <button key={url} type="button" aria-label={`Show ${title} cover ${index + 1}`}
+                aria-pressed={idx === index} onClick={() => setIdx(index)}>
+                <span aria-hidden>{index + 1}</span>
+              </button>
+            ))}
+          </div>
+        ) : interactive && multi ? (
           <div className="pbanner-dots" onClick={(e) => e.preventDefault()}>
             {slides.map((url, i) => (
               <button
