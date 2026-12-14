@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { ProjectBanner } from "@/components/ProjectBanner";
 import { ProjectPlaceholder } from "@/components/ProjectPlaceholder";
+import { ProjectThumbnail } from "@/components/ProjectThumbnail";
 import { projectEditorial } from "@/lib/project-editorial";
 import { resolveCategory } from "@/lib/project-taxonomy";
 
@@ -25,14 +26,16 @@ export function ProjectCover({ slug, numeral, typeSlugs, technologies, ...media 
         {...media}
         bannerAspect="16/10"
         fallback={
-          <ProjectPlaceholder
-            title={media.title}
-            device={device}
-            slot={1}
-            numeral={numeral}
-            categoryLabel={categoryLabel}
-            technologies={technologies}
-          />
+          <ProjectThumbnail slug={slug} title={media.title} fallback={
+            <ProjectPlaceholder
+              title={media.title}
+              device={device}
+              slot={1}
+              numeral={numeral}
+              categoryLabel={categoryLabel}
+              technologies={technologies}
+            />
+          } />
         }
       />
     </div>
