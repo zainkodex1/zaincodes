@@ -37,6 +37,7 @@ type SeedProject = {
   isFeatured?: boolean;
   sortOrder?: number;
   image?: string;
+  imageFit?: "cover" | "contain";
   thumbnail?: string;
   description?: string;
   longDescription?: string;
@@ -377,6 +378,7 @@ async function main() {
       highlights: project.highlights || [],
       coverUrl: project.image || project.thumbnail,
       thumbnailUrl: project.thumbnail || project.image,
+      imageFit: project.imageFit,
       videoUrl: project.videoUrl || null,
       ...projectLinks(project),
       status,
