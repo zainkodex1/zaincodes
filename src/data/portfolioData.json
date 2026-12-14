@@ -544,6 +544,8 @@
       "id": 10,
       "slug": "beep",
       "title": "Beep",
+      "image": "/projects/beep/beep-ride-cover.png",
+      "imageFit": "contain",
       "category": "web",
       "workContext": "unassigned",
       "typeSlugs": [
