@@ -15,9 +15,9 @@ import { selectFeaturedWork } from "@/lib/project-editorial";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "ZainCodes — Full-Stack Software Engineer | Mobile, Web & Custom Apps" },
+  title: { absolute: "Zain Saeed | Android & Mobile App Developer" },
   description:
-    "Hire Zain Saeed, a Full-Stack Software Engineer building mobile apps (Android & Flutter), React/Next.js web platforms, desktop tools, and custom software remotely worldwide.",
+    "Freelance Android, Flutter and web developer with 4+ years of experience. Explore published apps, SaaS projects and remote development services.",
   alternates: { canonical: "/" },
 };
 
@@ -35,24 +35,34 @@ export default async function HomePage() {
     featuredProjects: [],
   };
   const content = await getHomeContent().catch(() => emptyContent);
-  const [projects, services] = content === emptyContent ? [[], []] : await Promise.all([
-    listPublishedProjects().catch(() => []),
-    listPublishedServices().catch(() => []),
-  ]);
+  const [projects, services] =
+    content === emptyContent
+      ? [[], []]
+      : await Promise.all([listPublishedProjects().catch(() => []), listPublishedServices().catch(() => [])]);
   const hero = content.hero;
   const about = content.about;
   const featuredWork = selectFeaturedWork(projects);
-  const linkedin = content.social.find((profile) =>
-    profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
-  )?.url || "https://www.linkedin.com/in/zainsaeeddeveloper/";
+  const linkedin =
+    content.social.find(
+      (profile) => profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
+    )?.url || "https://www.linkedin.com/in/zainsaeeddeveloper";
 
   return (
     <main className="portfolio-home">
-      <StructuredData data={{ "@context": "https://schema.org", "@type": "ItemList",
-        itemListElement: featuredWork.flatMap(({ projects }) => projects).map(({ slug, title }, index) => ({
-          "@type": "ListItem", position: index + 1, name: title, url: `${SITE_URL}/portfolio/${slug}`,
-        })),
-      }} />
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListElement: featuredWork
+            .flatMap(({ projects }) => projects)
+            .map(({ slug, title }, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: title,
+              url: `${SITE_URL}/portfolio/${slug}`,
+            })),
+        }}
+      />
       <HeroStage
         badge={hero?.badge}
         badgeEnabled={hero?.badgeEnabled == null ? true : Number(hero.badgeEnabled) !== 0}
@@ -92,11 +102,14 @@ export default async function HomePage() {
         phone={content.contact?.phone || "+92-304-9057852"}
         location={content.contact?.location || "Lahore, Pakistan"}
         whatsapp={content.settings?.whatsappE164 || content.contact?.phone || "+92-304-9057852"}
-        social={content.social?.length ? content.social.map((s) => ({ name: s.name, url: s.url, icon: s.icon })) : [
-          { name: "GitHub", url: "https://github.com/zainsaeed111" },
-          { name: "LinkedIn", url: "https://www.linkedin.com/in/zainsaeeddeveloper/" },
-          { name: "Instagram", url: "https://www.instagram.com/zain__world" },
-        ]}
+        social={
+          content.social?.length
+            ? content.social.map((s) => ({ name: s.name, url: s.url, icon: s.icon }))
+            : [
+                { name: "GitHub", url: "https://github.com/zainsaeed111" },
+                { name: "LinkedIn", url: "https://www.linkedin.com/in/zainsaeeddeveloper" },
+              ]
+        }
       />
     </main>
   );

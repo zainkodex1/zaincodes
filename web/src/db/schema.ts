@@ -115,6 +115,8 @@ export const contactMessages = pgTable("contact_messages", {
   name: text("name").notNull(),
   email: text("email").notNull(),
   platform: text("platform"),
+  existingStack: text("existing_stack"),
+  budget: text("budget"),
   message: text("message").notNull(),
   status: text("status").notNull().default("new"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

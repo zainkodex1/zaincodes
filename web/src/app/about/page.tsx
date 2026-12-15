@@ -3,39 +3,96 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { JourneySection } from "@/components/JourneySection";
 import { SkillsShowcase } from "@/components/SkillsShowcase";
+import { StructuredData } from "@/components/StructuredData";
 import { getHomeContent, listPublishedProjects } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "About Zain Saeed, Full-Stack & Mobile Developer",
-  description: "Get to know Zain Saeed, a mobile and full-stack developer at Kodex Technologies who ships Android, Flutter, and web apps for teams around the world.",
+  title: "About Zain Saeed | Android & Mobile App Developer",
+  description:
+    "Zain Saeed is a software engineer in Lahore, Pakistan specializing in native Android (Kotlin), Flutter, React Native and web applications at Kodex Technologies since September 2022.",
   alternates: { canonical: "/about" },
 };
 
 export default async function AboutPage() {
-  const [content, projects] = await Promise.all([getHomeContent().catch(() => null), listPublishedProjects().catch(() => [])]);
-  const linkedinUrl = content?.social.find((profile) => profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url))?.url || "https://www.linkedin.com/in/zainsaeeddeveloper/";
+  const [content, projects] = await Promise.all([
+    getHomeContent().catch(() => null),
+    listPublishedProjects().catch(() => []),
+  ]);
+  const linkedinUrl =
+    content?.social.find(
+      (profile) => profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
+    )?.url || "https://www.linkedin.com/in/zainsaeeddeveloper";
+
+  const profilePageLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: `${SITE_URL}/about`,
+    mainEntity: { "@id": `${SITE_URL}/#person` },
+  };
+
   return (
     <main className="portfolio-home">
+      <StructuredData data={profilePageLd} />
       <section className="section">
         <div className="container story-layout">
           <div className="page-intro">
             <p className="eyebrow">About</p>
-            <h1>Zain Saeed - Full-Stack Developer for Mobile &amp; Web Apps</h1>
-            <p>I’m Zain Saeed, a full-stack developer based in Lahore, Pakistan, and a Mobile Application Developer (Android &amp; Flutter) at Kodex Technologies since September 2022. I build native Android apps in Kotlin, cross-platform apps in Flutter, and web platforms in React and Next.js, backed by Node.js and Spring Boot APIs.</p>
-            <p>My work includes Campus Insight II, a native Android LMS for SKANS School of Accountancy with 10,000+ downloads on Google Play, and FoxtInn, a multi-tenant hospitality platform I helped build with a team. I care about shipping software that holds up in daily use: clear architecture, honest scope, and releases that actually reach people.</p>
-            <div className="page-actions"><Link className="btn" href="/contact">Start a conversation <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden /></Link>
-              <a className="btn btn-secondary" href={linkedinUrl} rel="noopener noreferrer" target="_blank">LinkedIn</a></div>
+            <h1>Zain Saeed — Software Engineer &amp; Mobile Application Developer</h1>
+            <p>
+              I am Zain Saeed, a software engineer based in Lahore, Pakistan, specializing in native Android and mobile
+              application development. Since September 2022, I have worked at Kodex Technologies as a Mobile
+              Application Developer (Android &amp; Flutter), contributing to products across education, hospitality,
+              fintech, healthcare and e-commerce.
+            </p>
+            <p>
+              My work includes secure video delivery, offline content, API integrations, payment workflows and
+              multi-role business applications. I also work with React Native, Expo, React and Next.js. I use AI-assisted
+              development tools with manual code review. I am available for remote contracts and freelance projects with
+              international teams.
+            </p>
+            <div className="page-actions">
+              <Link className="btn" href="/contact">
+                Discuss Your Project <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden />
+              </Link>
+              <a className="btn btn-secondary" href={linkedinUrl} rel="noopener noreferrer" target="_blank">
+                LinkedIn
+              </a>
+            </div>
           </div>
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="hero-photo" src={!content?.hero?.avatarUrl || content.hero.avatarUrl === "/Profile.webp" ? "/profile-studio.jpg" : content.hero.avatarUrl} alt="Zain Saeed - full-stack developer in Lahore, Pakistan" width={1200} height={1500} loading="lazy" />
+            <img
+              className="hero-photo"
+              src={
+                !content?.hero?.avatarUrl || content.hero.avatarUrl === "/Profile.webp"
+                  ? "/profile-studio.jpg"
+                  : content.hero.avatarUrl
+              }
+              alt="Zain Saeed — Software Engineer and Mobile Application Developer in Lahore, Pakistan"
+              width={1200}
+              height={1500}
+              loading="lazy"
+            />
             <dl className="story-facts">
-              <div><dt className="mono-label">Based in</dt><dd>{content?.about?.location || "Lahore, Pakistan"}</dd></div>
-              <div><dt className="mono-label">Currently</dt><dd>{content?.about?.company || "Kodex Technologies"}</dd></div>
-              <div><dt className="mono-label">Education</dt><dd>BS Computer Science, Superior University Gold Campus (2019–2023)</dd></div>
-              <div><dt className="mono-label">Experience</dt><dd>4+ years</dd></div>
+              <div>
+                <dt className="mono-label">Based in</dt>
+                <dd>{content?.about?.location || "Lahore, Pakistan"}</dd>
+              </div>
+              <div>
+                <dt className="mono-label">Currently</dt>
+                <dd>Mobile Application Developer (Android &amp; Flutter) · Kodex Technologies</dd>
+              </div>
+              <div>
+                <dt className="mono-label">Tenure</dt>
+                <dd>September 2022 – Present</dd>
+              </div>
+              <div>
+                <dt className="mono-label">Education</dt>
+                <dd>BS Computer Science, Superior University, 2019–2023</dd>
+              </div>
             </dl>
           </div>
         </div>

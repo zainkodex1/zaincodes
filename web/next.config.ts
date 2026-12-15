@@ -15,6 +15,18 @@ const nextConfig: NextConfig = {
   },
   compress: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/services/android-development", destination: "/services/android-app-development", permanent: true },
+      { source: "/services/flutter-development", destination: "/services/flutter-app-development", permanent: true },
+      { source: "/services/web-development", destination: "/services/web-app-development", permanent: true },
+      { source: "/services/mobile-app-development", destination: "/services/android-app-development", permanent: true },
+      { source: "/services/full-stack-development", destination: "/services/web-app-development", permanent: true },
+      { source: "/services/custom-software-development", destination: "/services/web-app-development", permanent: true },
+      { source: "/services/desktop-application-development", destination: "/services", permanent: true },
+      { source: "/projects/:slug", destination: "/portfolio/:slug", permanent: true },
+    ];
+  },
 };
 
 async function loadConfig(): Promise<NextConfig> {

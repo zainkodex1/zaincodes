@@ -5,8 +5,9 @@ import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
 import fs from "node:fs";
 import path from "node:path";
 import * as schema from "./schema";
+import { applySpecMigration } from "./spec-sync";
 
-const SCHEMA_VERSION = "phase8-blog-cms-v6";
+const SCHEMA_VERSION = "phase10-beep-mobile-v8";
 
 type NeonSql = ReturnType<typeof neon>;
 type AppDb = ReturnType<typeof drizzlePglite<typeof schema>> | ReturnType<typeof drizzleNeon<typeof schema>>;
@@ -255,6 +256,8 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   platform TEXT,
+  existing_stack TEXT,
+  budget TEXT,
   message TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'new',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -705,7 +708,12 @@ async function applySchema() {
       // ignore
     }
     await addColumn(client, "hero_content", "badge_enabled", "INTEGER NOT NULL DEFAULT 1");
+    await addColumn(client, "contact_messages", "existing_stack", "TEXT");
+    await addColumn(client, "contact_messages", "budget", "TEXT");
   }
+
+  await addColumn(client, "contact_messages", "existing_stack", "TEXT");
+  await addColumn(client, "contact_messages", "budget", "TEXT");
 
   await applyAdditiveProjectMigrations(client);
 
@@ -803,6 +811,12 @@ async function applySchema() {
     [SCHEMA_VERSION],
   );
   if (!existing.rows.length) {
+    // Only apply spec sync when upgrading a seeded database (projects already exist),
+    // leaving fresh empty test databases cleanly unseeded until explicitly seeded.
+    const existingCount = await client.query<{ cnt: number }>("SELECT COUNT(*)::int AS cnt FROM projects");
+    if ((existingCount.rows[0]?.cnt ?? 0) > 0) {
+      await applySpecMigration(client);
+    }
     await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", [SCHEMA_VERSION]);
   }
   globalForDb.appliedSchemaVersion = SCHEMA_VERSION;

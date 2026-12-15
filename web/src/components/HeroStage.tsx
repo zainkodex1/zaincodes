@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { LahoreClock } from "@/components/TimeZoneHelper";
 
-const DEFAULT_BADGE = "Available for custom software & remote development";
-const DEFAULT_HEADLINE = "Full-Stack Software Engineer";
+const DEFAULT_BADGE = "Available for Remote Contracts & Freelance Projects";
+const DEFAULT_HEADLINE = "Software Engineer";
 const DEFAULT_GREETING = "Hi, I'm Zain Saeed";
+const DEFAULT_SPECIALIZATION = "Specializing in Native Android, Flutter & Web Applications";
 const DEFAULT_SUBHEADLINE =
-  "Designing and shipping production mobile apps (Android & Flutter), React/Next.js web platforms, desktop tools, and custom software with AI-assisted engineering. Working remotely worldwide—including Campus Insight II with 10,000+ Google Play installs.";
+  "I build and improve mobile applications and web platforms for startups and businesses. My core expertise is native Android development with Kotlin, supported by Flutter, React Native and modern web technologies. I bring over four years of professional experience to production applications, from secure media playback to business workflows.";
 
 export function HeroStage({
   avatarUrl,
@@ -17,9 +18,7 @@ export function HeroStage({
   greeting,
   headline,
   subheadline,
-  statApps,
   statYears,
-  statSatisfaction,
   projectCount,
 }: {
   avatarUrl?: string | null;
@@ -41,13 +40,8 @@ export function HeroStage({
   const heroGreeting = greeting?.trim() || DEFAULT_GREETING;
   const heroTitle = headline?.trim() || DEFAULT_HEADLINE;
   const heroLead = subheadline?.trim() || DEFAULT_SUBHEADLINE;
-  const yearsLabel = statYears && statYears > 0 ? `${statYears}+` : "4+";
-  const deliveredLabel =
-    statApps && statApps > 0 ? `${statApps}+` : projectCount > 20 ? `${projectCount}+` : "20+";
-  const satisfactionLabel =
-    statSatisfaction && statSatisfaction > 0 ? `${statSatisfaction}%` : "Remote";
-  const satisfactionCaption =
-    statSatisfaction && statSatisfaction > 0 ? "Client satisfaction & delivery" : "Working with teams worldwide";
+  const yearsLabel = statYears && statYears >= 4 ? `${statYears}+` : "4+";
+  const projectsLabel = projectCount > 0 ? String(projectCount) : "10";
 
   return (
     <section className="home-hero container" aria-labelledby="hero-title">
@@ -60,16 +54,14 @@ export function HeroStage({
         ) : null}
         <p className="hero-name">{heroGreeting}</p>
         <h1 id="hero-title">{heroTitle}</h1>
-        <p className="hero-stack">
-          Mobile Apps (Android &amp; Flutter) · Web (React / Next.js) · Node.js · Desktop &amp; Custom Software
-        </p>
+        <p className="hero-stack">{DEFAULT_SPECIALIZATION}</p>
         <p className="home-hero-lead">{heroLead}</p>
         <div className="home-actions page-actions">
           <Link className="btn" href="/contact">
-            Start a project <ArrowUpRight size={20} strokeWidth={1.8} aria-hidden />
+            Discuss Your Project <ArrowUpRight size={20} strokeWidth={1.8} aria-hidden />
           </Link>
           <Link className="btn btn-secondary" href="#work">
-            View selected work <ArrowDown size={20} strokeWidth={1.8} aria-hidden />
+            View My Work <ArrowDown size={20} strokeWidth={1.8} aria-hidden />
           </Link>
         </div>
       </div>
@@ -88,7 +80,7 @@ export function HeroStage({
               className="hero-photo"
               src={portrait}
               unoptimized={customPortrait}
-              alt="Zain Saeed - full-stack, mobile, and custom software developer"
+              alt="Zain Saeed — Software Engineer and Mobile Application Developer in Lahore, Pakistan"
               fill
               preload
               sizes="(max-width: 639px) 78vw, (max-width: 1023px) 34vw, 360px"
@@ -98,7 +90,7 @@ export function HeroStage({
         <figcaption className="hero-portrait-caption">
           <div>
             <strong>Zain Saeed</strong>
-            <span>Mobile, Web, Desktop &amp; Custom Software</span>
+            <span>Native Android, Flutter &amp; Web Applications</span>
           </div>
           <p className="mono-label">
             <LahoreClock />
@@ -118,20 +110,16 @@ export function HeroStage({
 
       <ul className="proof-strip tw:tabular-nums" aria-label="Career highlights">
         <li>
-          <strong>10,000+</strong>
-          <span>Google Play downloads for Campus Insight II</span>
-        </li>
-        <li>
           <strong>{yearsLabel}</strong>
-          <span>years shipping production apps</span>
+          <span>years of professional experience</span>
         </li>
         <li>
-          <strong>{deliveredLabel}</strong>
-          <span>Projects delivered across mobile &amp; web</span>
+          <strong>{projectsLabel}</strong>
+          <span>portfolio projects</span>
         </li>
         <li>
-          <strong>{satisfactionLabel}</strong>
-          <span>{satisfactionCaption}</span>
+          <strong>10K+</strong>
+          <span>downloads on Campus Insight</span>
         </li>
       </ul>
     </section>

@@ -1,15 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { listBlogCategories, listPublishedPosts } from "@/lib/blog/queries";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Blog — AI, Software Engineering & Modern Development",
-  description:
-    "Articles on AI tools, web and full-stack development, mobile engineering, and practical developer tutorials from ZainCodes.",
-  alternates: { canonical: "/blog" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { total } = await listPublishedPosts({ limit: 1 }).catch(() => ({ total: 0 }));
+  if (total === 0) {
+    return { title: "Blog", robots: { index: false, follow: false } };
+  }
+  return {
+    title: "Blog — AI, Software Engineering & Modern Development",
+    description:
+      "Articles on AI tools, web and full-stack development, mobile engineering, and practical developer tutorials from ZainCodes.",
+    alternates: { canonical: "/blog" },
+  };
+}
 
 export default async function BlogIndexPage({
   searchParams,
@@ -24,6 +31,9 @@ export default async function BlogIndexPage({
     offset: (page - 1) * limit,
     q: sp.q,
   });
+  if (total === 0 && !sp.q) {
+    notFound();
+  }
   const categories = await listBlogCategories();
   const featured = !sp.q && page === 1 ? posts[0] : null;
   const rest = featured ? posts.slice(1) : posts;

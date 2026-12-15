@@ -1,13 +1,14 @@
-import { AppWindow, Globe, Layers, Monitor, Server, Smartphone, Wrench } from "lucide-react";
+import { Globe, Layers, PlayCircle, Smartphone, Wrench } from "lucide-react";
 
 const icons = {
+  "android-app-development": Smartphone,
+  "flutter-app-development": Layers,
+  "react-native-development": Smartphone,
+  "web-app-development": Globe,
+  "app-maintenance": PlayCircle,
   "android-development": Smartphone,
   "flutter-development": Layers,
-  "full-stack-development": Server,
-  "mobile-app-development": AppWindow,
   "web-development": Globe,
-  "custom-software-development": Wrench,
-  "desktop-application-development": Monitor,
 };
 
 export function ServiceIcon({ slug, size = 24 }: { slug: string; size?: number }) {

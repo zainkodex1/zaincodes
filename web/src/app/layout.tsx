@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Manrope, Sora } from "next/font/google";
+import Script from "next/script";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getHomeContent } from "@/lib/content";
+import { listPublishedPosts } from "@/lib/blog/queries";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -19,29 +21,33 @@ const display = Sora({ subsets: ["latin"], variable: "--font-sora", display: "sw
 const body = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", weight: "500", display: "swap" });
 
+const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ZainCodes — Mobile, Web, Desktop & Custom Software Developer",
-    template: "%s | ZainCodes",
+    default: "Zain Saeed | Android & Mobile App Developer",
+    template: "%s | Zain Saeed",
   },
   description:
-    "Hire Zain Saeed (ZainCodes) for mobile app development (Android Kotlin & Flutter), React/Next.js web apps, desktop tools, and custom software with AI-assisted delivery.",
+    "Freelance Android, Flutter and web developer with 4+ years of experience. Explore published apps, SaaS projects and remote development services.",
   keywords: [
     "Zain Saeed",
     "ZainCodes",
-    "hire Android developer",
-    "hire Flutter developer",
-    "hire full stack developer",
-    "mobile app development",
-    "custom software development",
-    "desktop application development",
-    "web development services",
-    "AI-assisted software engineering",
+    "Freelance Android developer",
+    "hire Kotlin developer",
+    "Flutter developer",
+    "React Native Expo developer",
+    "React Next.js developer",
+    "Media3 ExoPlayer",
   ],
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/icon-32.png", sizes: "32x32" }, { url: "/brand/icon-16.png", sizes: "16x16" }],
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/icon-32.png", sizes: "32x32" },
+      { url: "/brand/icon-16.png", sizes: "16x16" },
+    ],
     apple: { url: "/brand/apple-touch-icon.png", sizes: "180x180" },
   },
   manifest: "/site.webmanifest",
@@ -55,51 +61,94 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let social: Array<{ name: string; url: string }> = [];
   let whatsapp: string | null = null;
   let hasResume = false;
+  let hasBlogPosts = false;
 
   try {
-    const content = await getHomeContent();
+    const [content, blogState] = await Promise.all([
+      getHomeContent(),
+      listPublishedPosts({ limit: 1 }).catch(() => ({ total: 0 })),
+    ]);
     footerBlurb = content.settings?.footerBlurb || null;
     email = content.contact?.email || null;
     social = (content.social || []).map((s) => ({ name: s.name, url: s.url }));
     whatsapp = content.settings?.whatsappE164 || content.contact?.phone || null;
     hasResume = Boolean(content.resume);
+    hasBlogPosts = blogState.total > 0;
   } catch {
     // DB may still be warming on first boot
   }
 
+  const approvedSameAs = [
+    "https://www.linkedin.com/in/zainsaeeddeveloper",
+    "https://github.com/zainsaeed111",
+  ];
+
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         {/* Blocking inline script — prevents dark flash in light mode */}
-        <script
-          id="theme-boot"
-          dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }}
-        />
+        <script id="theme-boot" dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>
-        <StructuredData data={{ "@context": "https://schema.org", "@graph": [
-          { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Zain Saeed", url: SITE_URL,
-            jobTitle: "Full-Stack, Mobile & Custom Software Developer",
-            description: "Senior full-stack developer specializing in native Android (Kotlin), Flutter, React/Next.js web platforms, desktop applications, custom software, and AI-assisted development.",
-            knowsAbout: [
-              "Mobile App Development", "Android Development", "Kotlin", "Flutter", "Dart",
-              "Full-Stack Development", "Web Development", "React", "Next.js", "Node.js", "TypeScript",
-              "Custom Software Development", "Desktop Application Development", "AI-Assisted Development",
-              "Cloudflare Workers", "PostgreSQL", "Firebase", "REST APIs",
+        {GA_ID ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true});`}
+            </Script>
+          </>
+        ) : null}
+        <StructuredData
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Person",
+                "@id": `${SITE_URL}/#person`,
+                name: "Zain Saeed",
+                url: SITE_URL,
+                jobTitle: "Mobile Application Developer",
+                description:
+                  "Software engineer in Lahore, Pakistan specializing in native Android development with Kotlin, supported by Flutter, React Native, Expo, React and Next.js.",
+                knowsAbout: [
+                  "Android",
+                  "Kotlin",
+                  "Java",
+                  "Flutter",
+                  "Dart",
+                  "React Native",
+                  "Expo",
+                  "React",
+                  "Next.js",
+                  "TypeScript",
+                  "Mobile Media",
+                  "Media3 ExoPlayer",
+                  "Cloudflare Workers",
+                ],
+                sameAs: approvedSameAs,
+                worksFor: { "@type": "Organization", name: "Kodex Technologies" },
+                alumniOf: { "@type": "CollegeOrUniversity", name: "Superior University" },
+                address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
+              },
+              {
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                name: SITE_NAME,
+                url: SITE_URL,
+                publisher: { "@id": `${SITE_URL}/#person` },
+              },
             ],
-            sameAs: social.map(({ url }) => url).filter((url) => /^https?:\/\//i.test(url)),
-            address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" } },
-          { "@type": "ProfessionalService", "@id": `${SITE_URL}/#service`, name: SITE_NAME, url: SITE_URL, founder: { "@id": `${SITE_URL}/#person` },
-            serviceType: [
-              "Mobile App Development", "Android App Development", "Flutter App Development",
-              "Full-Stack Web Development", "Custom Software Development", "Desktop Application Development",
-            ] },
-          { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#person` } },
-        ] }} />
+          }}
+        />
         <ThemeProvider>
           <CmsLiveSync />
           <div className="site-shell">
-            <SiteHeader hasResume={hasResume} social={social} />
+            <SiteHeader hasResume={hasResume} hasBlogPosts={hasBlogPosts} social={social} />
             {children}
             <SiteFooter
               blurb={footerBlurb}
@@ -107,6 +156,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               whatsapp={whatsapp}
               social={social}
               hasResume={hasResume}
+              hasBlogPosts={hasBlogPosts}
             />
             <WhatsAppFab e164={whatsapp} />
           </div>

@@ -12,6 +12,7 @@ import { resolveHomeProjectShowcase } from "@/lib/project-media";
 import { isTruthyFlag, normalizeShowcaseMode, resolveShowcaseSlides } from "@/lib/showcase";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
 import { projectAppStoreLine, projectEditorial, type selectFeaturedWork } from "@/lib/project-editorial";
+import { trackEvent } from "@/lib/analytics";
 
 export type WorkItem = {
   slug: string;
@@ -57,12 +58,15 @@ export function ProjectCard({
   const editorial = projectEditorial(p.slug);
   const href = `/portfolio/${p.slug}`;
   const mode = normalizeShowcaseMode(p.showcaseMode);
-  const canSlide = (mode === "slideshow" || (mode === "custom" && isTruthyFlag(p.showcaseAutoplay))) &&
+  const canSlide =
+    (mode === "slideshow" || (mode === "custom" && isTruthyFlag(p.showcaseAutoplay))) &&
     resolveShowcaseSlides(p).length > 1;
   return (
     <article className={`pg-card ${featured ? "is-featured" : ""}`}>
       {canSlide ? (
-        <div className="pg-media"><ProjectCover {...p} caseStudyHref={href} numeral={numeral} size="md" /></div>
+        <div className="pg-media">
+          <ProjectCover {...p} caseStudyHref={href} numeral={numeral} size="md" />
+        </div>
       ) : (
         <Link href={href} className="pg-media">
           <ProjectCover {...p} numeral={numeral} size="md" />
@@ -80,12 +84,20 @@ export function ProjectCard({
         {tech.length ? (
           <ul className="pg-tech">
             {tech.map((t) => (
-              <li key={t}><TechIcon name={t} size={16} />{t}</li>
+              <li key={t}>
+                <TechIcon name={t} size={16} />
+                {t}
+              </li>
             ))}
           </ul>
         ) : null}
         {p.description ? <p className="pg-desc">{p.description}</p> : null}
-        {editorial ? <p className="pg-result"><strong>{editorial.role}</strong><span>{editorial.outcome}</span></p> : null}
+        {editorial ? (
+          <p className="pg-result">
+            <strong>{editorial.role}</strong>
+            <span>{editorial.outcome}</span>
+          </p>
+        ) : null}
         <div className="pg-actions">
           <Link className="pg-cta" href={`/portfolio/${p.slug}`}>
             View case study <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
@@ -102,17 +114,64 @@ function ProjectLinks({ project, includeSource = true }: { project: WorkItem; in
   const store = isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
   const appStore = projectAppStoreLine(project.longDescription)?.[1];
   const links = [
-    isProjectLink(project.liveLink) ? { url: project.liveLink, label: "Live", icon: <Globe size={16} strokeWidth={1.8} aria-hidden /> } : null,
-    store ? { url: store, label: projectStoreLabel(store), icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden /> } : null,
-    appStore && appStore !== store ? { url: appStore, label: "App Store", icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden /> } : null,
-    includeSource && isProjectLink(project.githubLink, "githubLink") ? { url: project.githubLink, label: "GitHub", icon: <SocialGlyph name="github" size={16} /> } : null,
+    isProjectLink(project.liveLink)
+      ? {
+          url: project.liveLink,
+          label: editorial?.liveLabel || `Visit ${project.title}`,
+          linkType: "live" as const,
+          icon: <Globe size={16} strokeWidth={1.8} aria-hidden />,
+        }
+      : null,
+    store
+      ? {
+          url: store,
+          label: projectStoreLabel(store),
+          linkType: (projectStoreLabel(store) === "App Store" ? "app_store" : "play_store") as
+            | "app_store"
+            | "play_store",
+          icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden />,
+        }
+      : null,
+    appStore && appStore !== store
+      ? {
+          url: appStore,
+          label: "App Store",
+          linkType: "app_store" as const,
+          icon: <Smartphone size={16} strokeWidth={1.8} aria-hidden />,
+        }
+      : null,
+    includeSource && isProjectLink(project.githubLink, "githubLink")
+      ? {
+          url: project.githubLink,
+          label: "GitHub repository",
+          linkType: "github" as const,
+          icon: <SocialGlyph name="github" size={16} />,
+        }
+      : null,
   ];
   if (!links.some(Boolean)) return null;
   return (
     <div className="pg-ext">
-      {links.map((link) => link && (
-        <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.icon}{link.label}</a>
-      ))}
+      {links.map(
+        (link) =>
+          link && (
+            <a
+              key={link.label}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackEvent("project_link_click", {
+                  project_slug: project.slug,
+                  link_type: link.linkType,
+                })
+              }
+            >
+              {link.icon}
+              {link.label}
+            </a>
+          ),
+      )}
     </div>
   );
 }
@@ -128,7 +187,9 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
             <p className="mono-label">Portfolio</p>
             <h2 id="work-title">Selected work</h2>
           </div>
-          <Link className="text-link" href="/projects">All projects <span aria-hidden>↗</span></Link>
+          <Link className="text-link" href="/projects">
+            All projects <span aria-hidden>↗</span>
+          </Link>
         </div>
         {groups.map((group, groupIndex) => (
           <section className="work-group" key={group.id} aria-labelledby={`work-group-${group.id}`}>
@@ -143,11 +204,20 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
                 const { media, canSlide } = resolveHomeProjectShowcase(project);
                 return (
                   <li key={project.slug}>
-                    <Reveal className={lead ? "work-index-row work-index-lead" : "work-index-row"} delay={Math.min(index * 0.05, 0.15)}>
-                      <span className="work-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                    <Reveal
+                      className={lead ? "work-index-row work-index-lead" : "work-index-row"}
+                      delay={Math.min(index * 0.05, 0.15)}
+                    >
+                      <span className="work-index-number" aria-hidden>
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                       <div className="work-index-copy">
                         <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
-                        <h4><Link href={`/portfolio/${project.slug}`}>{project.title} <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden /></Link></h4>
+                        <h4>
+                          <Link href={`/portfolio/${project.slug}`}>
+                            {project.title} <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden />
+                          </Link>
+                        </h4>
                         {project.description ? <p className="work-summary">{project.description}</p> : null}
                         {lead ? (
                           <Link className="text-link work-lead-link" href={`/portfolio/${project.slug}`}>
@@ -161,7 +231,11 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
                           <ProjectCover {...media} caseStudyHref={href} size="md" />
                         </div>
                       ) : (
-                        <Link href={href} className="work-index-preview" aria-label={`View ${project.title} case study`}>
+                        <Link
+                          href={href}
+                          className="work-index-preview"
+                          aria-label={`View ${project.title} case study`}
+                        >
                           <ProjectCover {...media} size="md" />
                         </Link>
                       )}
