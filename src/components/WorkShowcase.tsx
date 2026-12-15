@@ -6,6 +6,7 @@ import { CategoryGlyph } from "@/components/brand/CategoryGlyph";
 import { TechIcon } from "@/components/brand/TechIcon";
 import { SocialGlyph } from "@/components/brand/SocialGlyph";
 import { ProjectCover } from "@/components/ProjectCover";
+import { ProjectOrganizations, type ProjectOrganization } from "@/components/ProjectOrganizations";
 import { Reveal } from "@/components/motion/Reveal";
 import { resolveCategory } from "@/lib/project-taxonomy";
 import { resolveHomeProjectShowcase } from "@/lib/project-media";
@@ -19,6 +20,7 @@ export type WorkItem = {
   title: string;
   category: string;
   workContext?: string | null;
+  organizations?: ProjectOrganization[] | null;
   categoryIcon?: string | null;
   needsGroupReview?: number | null;
   typeSlugs?: string[] | null;
@@ -48,10 +50,12 @@ export function ProjectCard({
   p,
   featured = false,
   numeral,
+  showSliderControls = false,
 }: {
   p: WorkItem;
   featured?: boolean;
   numeral?: number;
+  showSliderControls?: boolean;
 }) {
   const tech = (p.technologies || []).slice(0, featured ? 6 : 5);
   const cat = resolveCategory(p.category, p.categoryIcon);
@@ -65,7 +69,7 @@ export function ProjectCard({
     <article className={`pg-card ${featured ? "is-featured" : ""}`}>
       {canSlide ? (
         <div className="pg-media">
-          <ProjectCover {...p} caseStudyHref={href} numeral={numeral} size="md" />
+          <ProjectCover {...p} caseStudyHref={href} showControls={showSliderControls} numeral={numeral} size="md" />
         </div>
       ) : (
         <Link href={href} className="pg-media">
@@ -73,11 +77,13 @@ export function ProjectCard({
         </Link>
       )}
       <div className="pg-body">
-        <p className="pg-cat">
-          <CategoryGlyph icon={cat.icon} size={12} />
-          <span>{cat.label}</span>
-          {editorial?.organization ? <span className="pg-org-badge"> · {editorial.organization}</span> : null}
-        </p>
+        <div className="pg-meta-row">
+          <p className="pg-cat">
+            <CategoryGlyph icon={cat.icon} size={12} />
+            <span>{cat.label}</span>
+          </p>
+          <ProjectOrganizations organizations={p.organizations} fallbackName={editorial?.organization} />
+        </div>
         <h2>
           <Link href={`/portfolio/${p.slug}`}>{p.title}</Link>
         </h2>
@@ -176,7 +182,13 @@ function ProjectLinks({ project, includeSource = true }: { project: WorkItem; in
   );
 }
 
-export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeaturedWork<WorkItem>> }) {
+export function WorkShowcase({
+  groups,
+  showSliderControls = false,
+}: {
+  groups: ReturnType<typeof selectFeaturedWork<WorkItem>>;
+  showSliderControls?: boolean;
+}) {
   if (!groups.length) return null;
 
   return (
@@ -201,6 +213,7 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
               {group.projects.map((project, index) => {
                 const lead = groupIndex === 0 && index === 0;
                 const href = `/portfolio/${project.slug}`;
+                const editorial = projectEditorial(project.slug);
                 const { media, canSlide } = resolveHomeProjectShowcase(project);
                 return (
                   <li key={project.slug}>
@@ -212,7 +225,13 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <div className="work-index-copy">
-                        <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
+                        <div className="work-meta-bar">
+                          <p className="mono-label">{resolveCategory(project.category, project.categoryIcon).label}</p>
+                          <ProjectOrganizations
+                            organizations={project.organizations}
+                            fallbackName={editorial?.organization}
+                          />
+                        </div>
                         <h4>
                           <Link href={`/portfolio/${project.slug}`}>
                             {project.title} <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden />
@@ -228,7 +247,7 @@ export function WorkShowcase({ groups }: { groups: ReturnType<typeof selectFeatu
                       </div>
                       {canSlide ? (
                         <div className="work-index-preview">
-                          <ProjectCover {...media} caseStudyHref={href} size="md" />
+                          <ProjectCover {...media} caseStudyHref={href} showControls={showSliderControls} size="md" />
                         </div>
                       ) : (
                         <Link

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProjectsIndex } from "@/components/ProjectsIndex";
-import { listEnabledProjectTypes, listPublishedProjects } from "@/lib/content";
+import { getHomeContent, listEnabledProjectTypes, listPublishedProjects } from "@/lib/content";
 import { canonicalizeTypeSlug } from "@/lib/project-taxonomy";
 import PortfolioLoading from "@/components/PortfolioLoading";
 
@@ -30,8 +30,16 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
 
   let projects: Awaited<ReturnType<typeof listPublishedProjects>> = [];
   let types: Awaited<ReturnType<typeof listEnabledProjectTypes>> = [];
+  let showSliderControls = false;
   try {
-    [projects, types] = await Promise.all([listPublishedProjects(), listEnabledProjectTypes()]);
+    const [p, t, home] = await Promise.all([
+      listPublishedProjects(),
+      listEnabledProjectTypes(),
+      getHomeContent().catch(() => null),
+    ]);
+    projects = p;
+    types = t;
+    showSliderControls = Number(home?.settings?.showSliderControls ?? 0) === 1;
   } catch {
     projects = [];
     types = [];
@@ -41,6 +49,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
     <Suspense fallback={<PortfolioLoading />}>
       <ProjectsIndex
         projects={projects}
+        showSliderControls={showSliderControls}
         types={types.map((t) => ({
           id: t.id,
           slug: t.slug,

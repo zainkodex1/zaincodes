@@ -29,17 +29,18 @@ describe("homepage project media", () => {
 });
 
 describe("selectFeaturedWork", () => {
-  it("orders Campus Insight before FoxtInn and BabySOS in featured Kodex work", () => {
+  it("orders Beep, Campus Insight, and FoxtInn in featured Kodex work alongside personal and freelance groups", () => {
     const groups = selectFeaturedWork([
       { slug: "baby-sos-childcare", workContext: "organization", isFeatured: 1 },
       { slug: "independent-app", workContext: "personal", isFeatured: 1 },
       { slug: "direct-engagement", workContext: "freelance", isFeatured: 1 },
       { slug: "campus-insight-ii-skans", workContext: "organization", isFeatured: 1 },
       { slug: "foxtinn-hotel-operations", workContext: "organization", isFeatured: 1 },
+      { slug: "beep", workContext: "organization", isFeatured: 1 },
       { slug: "not-featured", workContext: "personal", isFeatured: 0 },
     ]);
     expect(groups.map(({ id, projects }) => [id, projects.map(({ slug }) => slug)])).toEqual([
-      ["kodex", ["campus-insight-ii-skans", "foxtinn-hotel-operations", "baby-sos-childcare"]],
+      ["kodex", ["beep", "campus-insight-ii-skans", "foxtinn-hotel-operations", "baby-sos-childcare"]],
       ["personal", ["independent-app"]],
       ["freelance", ["direct-engagement"]],
     ]);

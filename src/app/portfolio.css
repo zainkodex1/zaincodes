@@ -217,20 +217,8 @@ a.contact-direct-link:hover strong, .contact-social-btn:hover { color: var(--acc
 .home-section { padding-block: calc(var(--section-y) / 2); }
 .home-section > .container { padding-top: clamp(1rem, 2.5vw, 1.5rem); }
 .home-work {
-  color-scheme: dark;
-  --bg: var(--ink);
-  --bg-elevated: var(--neutral-9);
-  --bg-soft: var(--neutral-7);
-  --fg: var(--night-text);
-  --muted: var(--night-muted);
-  --accent: var(--signal-6);
-  --accent-ink: var(--accent);
-  --numeral-color: var(--accent);
-  --border: var(--night-line);
-  --border-strong: var(--night-faint);
-  --focus-outline: var(--accent);
   padding-block: clamp(3rem, 6vw, 6rem) var(--space-5);
-  background: var(--bg);
+  background: var(--bg-soft);
   color: var(--fg);
 }
 .home-work > .container { border-top: 0; padding-top: 0; }

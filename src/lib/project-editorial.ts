@@ -2,6 +2,15 @@ import { normalizeWorkContext, WORK_CONTEXTS } from "@/lib/project-taxonomy";
 
 const entries = [
   {
+    slug: "beep",
+    organization: "Kodex Technologies",
+    role: "My contributions",
+    outcome:
+      "Built a multi-role ride-sharing and food-delivery Flutter app with Riverpod, go_router, Dio, Socket.IO and a Next.js operations console.",
+    service: "flutter-app-development",
+    device: "phone",
+  },
+  {
     slug: "campus-insight-ii-skans",
     organization: "Kodex Technologies",
     role: "My contributions",
@@ -11,17 +20,6 @@ const entries = [
     device: "phone",
     store: "https://play.google.com/store/apps/details?id=com.dev.skanscampus",
     storeLabel: "Google Play",
-  },
-  {
-    slug: "foxtserve",
-    folder: "foxtserve-property-services",
-    organization: "Kodex Technologies",
-    role: "My contributions",
-    outcome:
-      "Contributed to application features across Flutter, React and Cloudflare for a multi-role property services platform.",
-    service: "web-app-development",
-    device: "browser",
-    liveLabel: "Visit FoxtServe",
   },
   {
     slug: "foxtinn-hotel-operations",
@@ -36,6 +34,17 @@ const entries = [
     storeLabel: "Google Play",
   },
   {
+    slug: "foxtserve",
+    folder: "foxtserve-property-services",
+    organization: "Kodex Technologies",
+    role: "My contributions",
+    outcome:
+      "Contributed to application features across Flutter, React and Cloudflare for a multi-role property services platform.",
+    service: "web-app-development",
+    device: "browser",
+    liveLabel: "Visit FoxtServe",
+  },
+  {
     slug: "baby-sos-childcare",
     organization: "Kodex Technologies",
     role: "My contributions",
@@ -46,15 +55,6 @@ const entries = [
     liveLabel: "Visit BabySOS",
     store: "https://apps.apple.com/us/app/babysos-childcare-on-demand/id6785345774",
     storeLabel: "App Store",
-  },
-  {
-    slug: "beep",
-    organization: "Kodex Technologies",
-    role: "My contributions",
-    outcome:
-      "Built a multi-role ride-sharing and food-delivery Flutter app with Riverpod, go_router, Dio, Socket.IO and a Next.js operations console.",
-    service: "flutter-app-development",
-    device: "phone",
   },
   {
     slug: "rabbet-paylink-fintech",
@@ -121,18 +121,18 @@ type EditorialProject = {
 const bySlug = new Map<string, EditorialProject>(entries.map((entry) => [entry.slug, entry]));
 const galleryOrder = new Map<string, number>(entries.map(({ slug }, index) => [slug, index]));
 const homeOrder = new Map([
-  ["campus-insight-ii-skans", 0],
-  ["foxtserve", 1],
+  ["beep", 0],
+  ["campus-insight-ii-skans", 1],
   ["foxtinn-hotel-operations", 2],
-  ["baby-sos-childcare", 3],
-  ["beep", 4],
+  ["foxtserve", 3],
+  ["baby-sos-childcare", 4],
 ]);
 
 const homeGroups = [
   {
     id: "kodex",
     label: "Featured client & company projects",
-    detail: "Production mobile and web products I contributed to at Kodex Technologies.",
+    detail: "Production mobile apps and web platforms across Android, Flutter, React Native and Next.js.",
   },
   ...WORK_CONTEXTS.map(({ id, label, blurb }) => ({ id, label, detail: blurb })),
   { id: "unassigned", label: "Other work", detail: null },

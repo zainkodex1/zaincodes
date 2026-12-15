@@ -20,9 +20,10 @@ import {
 type Props = {
   projects: WorkItem[];
   types?: ProjectTypeRecord[];
+  showSliderControls?: boolean;
 };
 
-export function ProjectsIndex({ projects, types = [] }: Props) {
+export function ProjectsIndex({ projects, types = [], showSliderControls = false }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -83,7 +84,7 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
     <div className="pg-grid pg-grid--gallery">
       {items.map((p, i) => (
         <Reveal key={p.slug} className="pg-grid-item" delay={Math.min(i * 0.03, 0.18)}>
-          <ProjectCard p={p} />
+          <ProjectCard p={p} showSliderControls={showSliderControls} />
         </Reveal>
       ))}
     </div>

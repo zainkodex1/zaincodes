@@ -18,6 +18,7 @@ type AdminContent = Awaited<ReturnType<typeof getHomeContent>>;
 type ProjectRow = typeof projectRows.$inferSelect;
 type AdminProject = Pick<ProjectRow, "title" | "slug" | "category"> & Partial<ProjectRow> & {
   typeSlugs?: string[];
+  organizations?: Array<{ name: string; url?: string | null }>;
   screenshots?: Array<string | { url: string }>;
 };
 type EditorProject = AdminProject & {
@@ -179,6 +180,7 @@ export default function AdminPage() {
         settings: {
           whatsappE164: String(fd.get("whatsappE164") || ""),
           footerBlurb: String(fd.get("footerBlurb") || ""),
+          showSliderControls: fd.get("showSliderControls") === "on" ? 1 : 0,
           brandName: "ZainCodes",
         },
       }),
@@ -216,6 +218,7 @@ export default function AdminPage() {
     setEditingProject({
       ...project,
       workContext: project.workContext || "unassigned",
+      organizations: Array.isArray(project.organizations) ? project.organizations : [],
       needsGroupReview: project.needsGroupReview ?? (project.workContext === "unassigned" ? 1 : 0),
       typeSlugs,
       category: primary,
@@ -417,6 +420,9 @@ export default function AdminPage() {
       category: selectedTypes[0],
       typeSlugs: selectedTypes,
       workContext,
+      organizations: (editingProject.organizations || [])
+        .map((org) => ({ name: (org.name || "").trim(), url: (org.url || "").trim() || null }))
+        .filter((org) => org.name),
       needsGroupReview: workContext === "unassigned" ? 1 : 0,
       categoryIcon: emptyToNull(editingProject.categoryIcon || fd.get("categoryIcon")),
       description: emptyToNull(fd.get("description")),
@@ -649,6 +655,14 @@ export default function AdminPage() {
             <label>WhatsApp E.164<input name="whatsappE164" defaultValue={settings.whatsappE164 || ""} placeholder="+923001234567" /></label>
             <label>Location<input name="location" defaultValue={contact.location || ""} /></label>
             <label>Footer blurb<textarea name="footerBlurb" rows={3} defaultValue={settings.footerBlurb || ""} /></label>
+            <label className="admin-check">
+              <input
+                type="checkbox"
+                name="showSliderControls"
+                defaultChecked={Number(settings.showSliderControls ?? 0) === 1}
+              />
+              Show Auto-slide / Next cover button on public project cards
+            </label>
             <button className="btn" disabled={busy}>Save</button>
           </form>
         )}
@@ -964,6 +978,82 @@ export default function AdminPage() {
                     </strong>
                     {Number(editingProject.needsGroupReview) === 1 ? " · flagged for group review" : ""}
                   </p>
+                </div>
+
+                <div className="admin-taxonomy-panel">
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", alignItems: "center" }}>
+                    <div>
+                      <h4 style={{ margin: 0 }}>Organizations / Client Credit (optional)</h4>
+                      <p className="muted small" style={{ margin: "0.2rem 0 0" }}>
+                        Add one or more organizations (for example, For Kodex Technologies with its website link) shown cleanly on this project.
+                      </p>
+                    </div>
+                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          const current = editingProject.organizations || [];
+                          if (!current.some((o) => o.name.toLowerCase() === "kodex technologies")) {
+                            setEditingProject({
+                              ...editingProject,
+                              organizations: [...current, { name: "Kodex Technologies", url: "https://kodextech.com" }],
+                            });
+                          }
+                        }}
+                      >
+                        + For Kodex Technologies
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() =>
+                          setEditingProject({
+                            ...editingProject,
+                            organizations: [...(editingProject.organizations || []), { name: "", url: "" }],
+                          })
+                        }
+                      >
+                        + Add organization
+                      </button>
+                    </div>
+                  </div>
+                  {(editingProject.organizations || []).length ? (
+                    <div style={{ display: "grid", gap: "0.6rem" }}>
+                      {(editingProject.organizations || []).map((org, orgIdx) => (
+                        <div key={orgIdx} className="admin-media-row">
+                          <input
+                            value={org.name || ""}
+                            placeholder="Organization name (e.g. Kodex Technologies)"
+                            onChange={(e) => {
+                              const next = [...(editingProject.organizations || [])];
+                              next[orgIdx] = { ...next[orgIdx], name: e.target.value };
+                              setEditingProject({ ...editingProject, organizations: next });
+                            }}
+                          />
+                          <input
+                            value={org.url || ""}
+                            placeholder="Website URL (optional, e.g. https://kodextech.com)"
+                            onChange={(e) => {
+                              const next = [...(editingProject.organizations || [])];
+                              next[orgIdx] = { ...next[orgIdx], url: e.target.value };
+                              setEditingProject({ ...editingProject, organizations: next });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              const next = (editingProject.organizations || []).filter((_, i) => i !== orgIdx);
+                              setEditingProject({ ...editingProject, organizations: next });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
 
                 <label>

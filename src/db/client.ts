@@ -7,7 +7,7 @@ import path from "node:path";
 import * as schema from "./schema";
 import { applySpecMigration } from "./spec-sync";
 
-const SCHEMA_VERSION = "phase10-beep-mobile-v8";
+const SCHEMA_VERSION = "phase11-orgs-slider-v9";
 
 type NeonSql = ReturnType<typeof neon>;
 type AppDb = ReturnType<typeof drizzlePglite<typeof schema>> | ReturnType<typeof drizzleNeon<typeof schema>>;
@@ -186,6 +186,7 @@ CREATE TABLE IF NOT EXISTS site_settings (
   footer_blurb TEXT,
   resume_link TEXT,
   logo_url TEXT,
+  show_slider_controls INTEGER NOT NULL DEFAULT 0,
   blog_monetization_enabled INTEGER NOT NULL DEFAULT 0,
   adsense_client_id TEXT,
   affiliate_disclosure TEXT,
@@ -309,6 +310,7 @@ CREATE TABLE IF NOT EXISTS projects (
   title TEXT NOT NULL,
   category TEXT NOT NULL,
   work_context TEXT NOT NULL DEFAULT 'client',
+  organizations JSONB NOT NULL DEFAULT '[]'::jsonb,
   category_icon TEXT,
   description TEXT,
   long_description TEXT,
@@ -620,6 +622,7 @@ async function seedProjectTaxonomy(client: Migrator) {
 async function applyAdditiveProjectMigrations(client: Migrator) {
   await addColumn(client, "projects", "preview_style", "TEXT DEFAULT 'banner'");
   await addColumn(client, "projects", "work_context", "TEXT NOT NULL DEFAULT 'client'");
+  await addColumn(client, "projects", "organizations", "JSONB NOT NULL DEFAULT '[]'::jsonb");
   await addColumn(client, "projects", "category_icon", "TEXT");
   await addColumn(client, "projects", "video_poster_url", "TEXT");
   await addColumn(client, "projects", "showcase_mode", "TEXT NOT NULL DEFAULT 'static'");
@@ -698,6 +701,7 @@ async function applySchema() {
     // Idempotent DDL — safe to re-run after code upgrades (PGlite local or external Postgres).
     await client.exec(CREATE_SQL);
     await addColumn(client, "site_settings", "logo_url", "TEXT");
+    await addColumn(client, "site_settings", "show_slider_controls", "INTEGER NOT NULL DEFAULT 0");
     await addColumn(client, "site_settings", "blog_monetization_enabled", "INTEGER NOT NULL DEFAULT 0");
     await addColumn(client, "site_settings", "adsense_client_id", "TEXT");
     await addColumn(client, "site_settings", "affiliate_disclosure", "TEXT");
