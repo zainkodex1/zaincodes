@@ -14,9 +14,10 @@ h3, h4 { font-size: var(--type-subhead); }
 .brand-logo-codes { font-weight: inherit; }
 .brand-logo-sm .brand-logo-mark { height: 32px; width: 32px; }
 .site-header {
-  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 14px color-mix(in srgb, var(--neutral-10) 6%, transparent);
+  isolation: isolate;
 }
 .nav-links a { min-width: var(--btn-h-sm); }
 .nav-links:not(.open) > a { justify-content: center; }

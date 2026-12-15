@@ -169,9 +169,16 @@ const APPROVED_PROJECTS = [
     coverUrl: "/projects/beep/cover-3screens.webp",
     thumbnailUrl: "/projects/beep/cover-3screens.webp",
     showcaseMode: "slideshow",
-    showcaseImageOrder: ["/projects/beep/cover-3screens.webp", "/projects/beep/beep-ride-cover.png"],
+    showcaseImageOrder: [
+      "/projects/beep/cover-3screens.webp",
+      "/projects/beep/cover-driver-3screens.webp",
+      "/projects/beep/cover-ride-3screens.webp",
+      "/projects/beep/beep-ride-cover.png",
+    ],
     screenshots: [
       { url: "/projects/beep/cover-3screens.webp", alt: "Beep mobile app 3-screen studio showcase", isCover: true },
+      { url: "/projects/beep/cover-driver-3screens.webp", alt: "Beep driver activity, earnings and profile screens", isCover: false },
+      { url: "/projects/beep/cover-ride-3screens.webp", alt: "Beep ride booking, food menu and trip receipt screens", isCover: false },
       { url: "/projects/beep/beep-ride-cover.png", alt: "Beep Ride booking to arrival flow", isCover: false },
       { url: "/projects/beep/customer-home.png", alt: "Beep customer home screen", isCover: false },
       { url: "/projects/beep/customer-options.png", alt: "Beep ride and delivery options", isCover: false },

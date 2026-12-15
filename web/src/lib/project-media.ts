@@ -11,6 +11,7 @@ const foxtInnMedia = {
   },
   alternateCovers: [
     ["cover-mobile-first.webp", "FoxtInn mobile housekeeping, time clock and schedule alongside the web time clock"],
+    ["cover-mobile-3screens.webp", "FoxtInn mobile app screens: housekeeping, home brief and geofenced time clock"],
     ["cover-web-first.webp", "FoxtInn weekly web schedule alongside the mobile daily schedule"],
   ].map(([file, alt]) => ({ url: `${foxtInnPath}/${file}`, alt })),
   screenshots: [
