@@ -7,7 +7,7 @@ import path from "node:path";
 import * as schema from "./schema";
 import { applySpecMigration } from "./spec-sync";
 
-const SCHEMA_VERSION = "phase11-orgs-slider-v9";
+const SCHEMA_VERSION = "phase12-navbar-mockups-v10";
 
 type NeonSql = ReturnType<typeof neon>;
 type AppDb = ReturnType<typeof drizzlePglite<typeof schema>> | ReturnType<typeof drizzleNeon<typeof schema>>;

@@ -6,11 +6,11 @@ import { resolveHomeProjectShowcase } from "@/lib/project-media";
 describe("homepage project media", () => {
   const foxtInn = { slug: "foxtinn-hotel-operations", title: "FoxtInn" };
 
-  it("uses the three bundled FoxtInn covers before CMS media is configured", () => {
+  it("uses the four bundled FoxtInn covers before CMS media is configured", () => {
     const { media, canSlide } = resolveHomeProjectShowcase(foxtInn);
     expect(canSlide).toBe(true);
     expect(resolveShowcaseSlides(media).map((url) => url.split("/").at(-1))).toEqual([
-      "cover-web-mobile.webp", "cover-mobile-first.webp", "cover-web-first.webp",
+      "cover-web-mobile.webp", "cover-mobile-first.webp", "cover-mobile-3screens.webp", "cover-web-first.webp",
     ]);
   });
 
