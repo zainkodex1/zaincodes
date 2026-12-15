@@ -2,11 +2,17 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0 <25.0.0"
+  },
   "scripts": {
     "dev": "next dev --turbopack -p 3001",
     "build": "next build",
-    "start": "next start -p 3001",
+    "start": "next start",
+    "start:local": "next start -p 3001",
     "lint": "eslint",
+    "hostinger:zip": "node scripts/export-hostinger-zip.mjs",
+    "hostinger:sync": "node scripts/sync-hostinger-branch.mjs",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "backup:db": "tsx --env-file=.env.local scripts/backup-db.ts",
     "smoke": "node --env-file=.env.local scripts/smoke-api.mjs",
