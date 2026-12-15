@@ -219,15 +219,35 @@ export function ProjectBanner({
                 </div>
               ))}
             </div>
+          ) : activeOk && !showScroll ? (
+            slides
+              .filter((url) => !broken[url])
+              .map((url) => {
+                const isCurrent = url === activeOk;
+                const slideAlt = url === coverUrl ? coverAlt : screenshots?.find((s) => s.url === url)?.alt;
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={url}
+                    src={url}
+                    alt={isCurrent ? slideAlt || `${title} banner` : ""}
+                    aria-hidden={!isCurrent}
+                    className={`pbanner-img pbanner-slide ${isCurrent ? "is-active" : ""}`}
+                    loading="eager"
+                    decoding="sync"
+                    onError={() => setBroken((b) => ({ ...b, [url]: true }))}
+                  />
+                );
+              })
           ) : activeOk ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={activeOk}
               src={activeOk}
               alt={activeAlt || `${title} banner`}
-              className={`pbanner-img ${showScroll ? "pbanner-scroll-img" : ""}`}
+              className="pbanner-img pbanner-scroll-img"
               loading="eager"
-              decoding="async"
+              decoding="sync"
               onError={() => setBroken((b) => ({ ...b, [activeOk]: true }))}
             />
           ) : (
