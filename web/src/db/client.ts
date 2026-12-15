@@ -710,12 +710,8 @@ async function applySchema() {
     await addColumn(client, "hero_content", "badge_enabled", "INTEGER NOT NULL DEFAULT 1");
     await addColumn(client, "contact_messages", "existing_stack", "TEXT");
     await addColumn(client, "contact_messages", "budget", "TEXT");
+    await applyAdditiveProjectMigrations(client);
   }
-
-  await addColumn(client, "contact_messages", "existing_stack", "TEXT");
-  await addColumn(client, "contact_messages", "budget", "TEXT");
-
-  await applyAdditiveProjectMigrations(client);
 
   if (alreadyMigrated) {
     globalForDb.appliedSchemaVersion = SCHEMA_VERSION;
