@@ -11,8 +11,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { category } = await listPublishedPosts({ categorySlug: slug, limit: 1 });
-  if (!category) return { title: "Category" };
+  const { category, total } = await listPublishedPosts({ categorySlug: slug, limit: 1 });
+  if (!category || total === 0) return { title: "Category", robots: { index: false, follow: false } };
   return {
     title: `${category.name} — Blog`,
     description: `Articles in ${category.name} from ZainCodes.`,
@@ -27,7 +27,7 @@ export default async function BlogCategoryPage({
 }) {
   const { slug } = await params;
   const { posts, category, total } = await listPublishedPosts({ categorySlug: slug, limit: 24 });
-  if (!category) notFound();
+  if (!category || total === 0) notFound();
 
   return (
     <main className="section blog-index">

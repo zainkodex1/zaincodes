@@ -3,36 +3,79 @@ import { TechIcon } from "@/components/brand/TechIcon";
 type Category = { id: number; title: string; skills: Array<{ id: number; name: string }> };
 
 const groups = [
-  { name: "Mobile", tools: ["Kotlin", "Hilt", "Retrofit", "Room", "Media3", "WorkManager", "Flutter", "Dart", "Riverpod", "Provider", "Dio"] },
-  { name: "Backend & APIs", tools: ["Node.js", "PostgreSQL", "Prisma", "Drizzle", "Cloudflare Workers / D1", "Firebase", "Stripe", "Twilio"] },
-  { name: "Web & Full-Stack", tools: ["React", "Next.js", "TypeScript", "Desktop Apps"] },
-  { name: "Tools & AI-Assisted", tools: ["Cursor AI", "Google Antigravity", "Git", "CI/CD", "Agile", "Play Store publishing"] },
+  {
+    name: "Android",
+    tools: ["Kotlin", "Java", "MVVM", "Hilt", "Retrofit", "Media3 ExoPlayer", "WorkManager"],
+  },
+  {
+    name: "Flutter",
+    tools: ["Flutter", "Dart", "Riverpod", "GetX", "Provider", "go_router", "Dio", "Clean Architecture"],
+  },
+  {
+    name: "Web & Cross-Platform",
+    tools: ["React Native", "Expo", "React", "TypeScript", "Next.js", "Cloudflare Workers", "D1", "Drizzle"],
+  },
+  {
+    name: "Integrations & Tools",
+    tools: ["REST APIs", "Firebase", "Stripe", "Socket.IO", "Git", "GitHub Actions", "Postman", "Cursor", "Google Antigravity"],
+  },
 ];
 
-const superseded = new Set([
-  "Android (Kotlin)", "Flutter & Dart", "Android (Java)", "Java Spring Boot", "Firebase & Push Notifications",
-  "Node.js / Express", "React & Next.js", "WordPress", "HTML5 / CSS3 / JS",
-  "VS Code & Cursor AI", "Git & GitHub", "Android Studio & Gradle",
+// Exclude legacy or unconfirmed skills from rendering if stale DB rows exist.
+const excludedSkills = new Set([
+  "android (kotlin)",
+  "flutter & dart",
+  "android (java)",
+  "java spring boot",
+  "firebase & push notifications",
+  "node.js / express",
+  "node.js",
+  "node.js backend",
+  "react & next.js",
+  "wordpress",
+  "html5 / css3 / js",
+  "vs code & cursor ai",
+  "git & github",
+  "android studio & gradle",
+  "jetpack compose",
+  "coroutines",
+  "flow",
+  "coroutines/flow",
+  "room",
+  "unit testing",
+  "crashlytics",
+  "prisma",
+  "desktop apps",
+  "twilio",
 ]);
+
 const core = new Set(groups.flatMap((group) => group.tools.map((tool) => tool.toLowerCase())));
 
 export function SkillsShowcase({ categories }: { categories: Category[] }) {
-  const additional = [...new Set(categories.flatMap((category) => category.skills.map((skill) => skill.name.trim())))]
-    .filter((tool) => tool && !core.has(tool.toLowerCase()) && !superseded.has(tool));
-  const stack = additional.length ? [...groups, { name: "Also in my toolkit", tools: additional }] : groups;
+  const additional = [
+    ...new Set(categories.flatMap((category) => category.skills.map((skill) => skill.name.trim()))),
+  ].filter((tool) => tool && !core.has(tool.toLowerCase()) && !excludedSkills.has(tool.toLowerCase()));
+  const stack = additional.length ? [...groups, { name: "Additional tools", tools: additional }] : groups;
 
   return (
     <section className="home-section stack-section" id="skills" aria-labelledby="stack-title">
       <div className="container">
         <div className="home-section-head">
-          <p className="mono-label">Stack</p>
-          <h2 id="stack-title">Tools I use</h2>
+          <p className="mono-label">Skills</p>
+          <h2 id="stack-title">Verified technical stack</h2>
         </div>
         <div className="stack-groups">
           {stack.map(({ name, tools }) => (
             <section key={name} className="stack-group">
               <h3>{name}</h3>
-              <ul>{tools.map((tool) => <li key={tool} className="tool-chip"><TechIcon name={tool} size={20} />{tool}</li>)}</ul>
+              <ul>
+                {tools.map((tool) => (
+                  <li key={tool} className="tool-chip">
+                    <TechIcon name={tool} size={20} />
+                    {tool}
+                  </li>
+                ))}
+              </ul>
             </section>
           ))}
         </div>

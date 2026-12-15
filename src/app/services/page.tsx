@@ -8,8 +8,9 @@ import { ServiceIcon } from "@/components/brand/ServiceIcon";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mobile, Web & Custom Software Development Services",
-  description: "Explore seven development services from Zain Saeed, including native Android, Flutter, full-stack web, custom software, and desktop application development.",
+  title: "Android, Flutter, React Native & Web Development Services | Zain Saeed",
+  description:
+    "Explore Android, Flutter, React Native, web/SaaS and app maintenance services from Zain Saeed for remote teams and startup founders.",
   alternates: { canonical: "/services" },
 };
 
@@ -20,8 +21,11 @@ export default async function ServicesPage() {
       <div className="container">
         <header className="page-intro">
           <p className="eyebrow">Services</p>
-          <h1>What I build</h1>
-          <p>Android and Flutter apps, web platforms, and the systems that connect them.</p>
+          <h1>Development services</h1>
+          <p>
+            Android-first mobile engineering supported by Flutter, React Native, and modern React and Next.js web
+            applications.
+          </p>
         </header>
         <ol className="service-catalog">
           {SERVICE_ORDER.map((slug, index) => {
@@ -30,17 +34,33 @@ export default async function ServicesPage() {
             return (
               <li key={slug}>
                 <Link href={current?.href?.trim() || `/services/${slug}`}>
-                  <span className="mono-label service-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
-                  <span className="feature-icon"><ServiceIcon slug={slug} /></span>
-                  <div><h2>{current?.title || service.title}</h2><p>{current?.summary || service.summary}</p></div>
+                  <span className="mono-label service-index-number" aria-hidden>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="feature-icon">
+                    <ServiceIcon slug={slug} />
+                  </span>
+                  <div>
+                    <h2>{current?.title || service.title}</h2>
+                    <p>{current?.summary || service.summary}</p>
+                  </div>
                   <ArrowUpRight size={20} strokeWidth={1.8} aria-hidden />
-                  <span className="service-catalog-preview"><ServiceIcon slug={slug} size={32} /><strong>{service.title}</strong><span>{service.body[0]}</span></span>
+                  <span className="service-catalog-preview">
+                    <ServiceIcon slug={slug} size={32} />
+                    <strong>{service.title}</strong>
+                    <span>{service.body[0]}</span>
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ol>
-        <div className="case-cta-band"><h2>Discuss your project</h2><Link href="/contact" className="btn">Start a project</Link></div>
+        <div className="case-cta-band">
+          <h2>Discuss your project</h2>
+          <Link href="/contact" className="btn">
+            Discuss Your Project
+          </Link>
+        </div>
       </div>
     </main>
   );

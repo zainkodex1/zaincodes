@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
-  const staticRoutes = ["", "/projects", "/services", "/about", "/contact", "/blog", "/blog/rss.xml"].map((path) => ({
+  const coreRoutes = ["", "/projects", "/services", "/about", "/contact"].map((path) => ({
     url: `${base}${path || "/"}`,
     lastModified: new Date(),
   }));
@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   let projectRoutes: MetadataRoute.Sitemap = [];
+  let blogIndexRoutes: MetadataRoute.Sitemap = [];
   let blogRoutes: MetadataRoute.Sitemap = [];
   let categoryRoutes: MetadataRoute.Sitemap = [];
   try {
@@ -39,18 +40,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select({ slug: blogPosts.slug, publishedAt: blogPosts.publishedAt, updatedAt: blogPosts.updatedAt })
       .from(blogPosts)
       .where(eq(blogPosts.status, "published"));
-    blogRoutes = posts.map((p) => ({
-      url: `${base}/blog/${p.slug}`,
-      lastModified: p.updatedAt || p.publishedAt || new Date(),
-    }));
-    const cats = await db.select({ slug: blogCategories.slug }).from(blogCategories);
-    categoryRoutes = cats.map((c) => ({
-      url: `${base}/blog/category/${c.slug}`,
-      lastModified: new Date(),
-    }));
+    // Do not publish an empty /blog in sitemap.xml.
+    if (posts.length > 0) {
+      blogIndexRoutes = ["/blog", "/blog/rss.xml"].map((path) => ({
+        url: `${base}${path}`,
+        lastModified: new Date(),
+      }));
+      blogRoutes = posts.map((p) => ({
+        url: `${base}/blog/${p.slug}`,
+        lastModified: p.updatedAt || p.publishedAt || new Date(),
+      }));
+      const cats = await db.select({ slug: blogCategories.slug }).from(blogCategories);
+      categoryRoutes = cats.map((c) => ({
+        url: `${base}/blog/category/${c.slug}`,
+        lastModified: new Date(),
+      }));
+    }
   } catch {
     // ignore during build without DB
   }
 
-  return [...staticRoutes, ...serviceRoutes, ...projectRoutes, ...blogRoutes, ...categoryRoutes];
+  return [...coreRoutes, ...serviceRoutes, ...projectRoutes, ...blogIndexRoutes, ...blogRoutes, ...categoryRoutes];
 }

@@ -1,6 +1,11 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://zaincodes.tech").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.zaincodes.tech").replace(/\/+$/, "");
 export const SITE_NAME = "ZainCodes";
-export const OG_COVER = { url: "/brand/social-cover.png", width: 1200, height: 630, alt: "Zain Saeed — Full-stack development for mobile and web apps" };
+export const OG_COVER = {
+  url: "/brand/social-cover.png",
+  width: 1200,
+  height: 630,
+  alt: "Zain Saeed — Software Engineer & Mobile Application Developer",
+};
 
 export function breadcrumb(parent: { name: string; path: string }, current: { name: string; path: string }) {
   return {

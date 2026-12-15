@@ -31,7 +31,6 @@ function dateLine(e: Experience) {
   if (e.startDate || e.endDate) {
     return [e.startDate, e.endDate].filter(Boolean).join(" – ");
   }
-  // Seed stores dates in summary like "Sep 2022 – Present (3+ Years)"
   if (e.summary && /–|-|Present|20\d{2}/i.test(e.summary) && e.summary.length < 80) {
     return e.summary;
   }
@@ -52,7 +51,6 @@ function parseEducation(e: Education) {
   let location = "";
   let institution = raw;
 
-  // Common seed: "BS Computer Science — Superior University Gold Campus, Lahore (2019 – 2023)"
   const paren = institution.match(/\(([^)]*20\d{2}[^)]*)\)\s*$/);
   if (paren) {
     dates = dates || paren[1].replace(/\s+/g, " ").trim();
@@ -69,10 +67,15 @@ function parseEducation(e: Education) {
     if (split.length >= 2) {
       return {
         degree: split[0].trim(),
-        institution: split.slice(1).join(" — ").replace(/,\s*([^,]+)$/, (_, loc) => {
-          location = loc.trim();
-          return "";
-        }).trim() || split.slice(1).join(" — "),
+        institution:
+          split
+            .slice(1)
+            .join(" — ")
+            .replace(/,\s*([^,]+)$/, (_, loc) => {
+              location = loc.trim();
+              return "";
+            })
+            .trim() || split.slice(1).join(" — "),
         location,
         dates,
         field: e.field || null,
@@ -98,7 +101,7 @@ function parseEducation(e: Education) {
 
   return {
     degree: degree || institution,
-    institution: degree ? institution : institution,
+    institution,
     location,
     dates,
     field: e.field || null,
@@ -117,10 +120,12 @@ export function JourneySection({
 }) {
   const roles = experience.map((entry) => ({
     key: `work-${entry.id}`,
-    title: entry.title === "Mobile Application Developer" && entry.company?.includes("Kodex Technologies")
-      ? "Full-Stack & Mobile Developer" : entry.title,
+    title:
+      entry.title === "Mobile Application Developer" && entry.company?.includes("Kodex Technologies")
+        ? "Mobile Application Developer (Android & Flutter)"
+        : entry.title,
     place: stripLocationFromCompany(entry.company, entry.location),
-    dates: dateLine(entry)?.replace(/\s*\(\d+\+ Years\)/i, ""),
+    dates: dateLine(entry)?.replace(/\s*\(\d+\+ Years\)/i, "") || "Sep 2022 – Present",
     summary: responsibility(entry),
   }));
   const degrees = education.map((entry) => {
@@ -128,17 +133,34 @@ export function JourneySection({
     const seeded = institution.includes("Superior University") || entry.school.includes("Superior University");
     return {
       key: `study-${entry.id}`,
-      title: seeded && !entry.field ? "BSc Computer Science" : [degree, entry.field].filter(Boolean).join(" · "),
+      title: seeded && !entry.field ? "BS Computer Science" : [degree, entry.field].filter(Boolean).join(" · "),
       place: seeded ? "Superior University" : institution,
-      dates,
+      dates: dates || "2019 – 2023",
       summary,
     };
   });
   const records = [
-    ...(degrees.length ? degrees : [{ key: "degree", title: "BSc Computer Science", place: "Superior University", dates: "2019 – 2023", summary: null }]),
-    ...(roles.length ? roles : [{ key: "role", title: "Full-Stack & Mobile Developer", place: "Kodex Technologies", dates: "Sep 2022 – Present", summary: null }]),
+    ...(degrees.length
+      ? degrees
+      : [{ key: "degree", title: "BS Computer Science", place: "Superior University", dates: "2019 – 2023", summary: null }]),
+    ...(roles.length
+      ? roles
+      : [
+          {
+            key: "role",
+            title: "Mobile Application Developer (Android & Flutter)",
+            place: "Kodex Technologies",
+            dates: "Sep 2022 – Present",
+            summary: null,
+          },
+        ]),
   ];
-  const projectNames = ["campus-insight-ii-skans", "foxtinn-hotel-operations", "foxtserve", "baby-sos-childcare"];
+  const projectNames = [
+    "campus-insight-ii-skans",
+    "foxtserve",
+    "foxtinn-hotel-operations",
+    "baby-sos-childcare",
+  ];
   const milestones = projectNames.flatMap((slug) => projects.filter((project) => project.slug === slug));
 
   return (
@@ -163,9 +185,15 @@ export function JourneySection({
             {milestones.length ? (
               <li className="resume-milestones">
                 <div>
-                  <h3>Project milestones</h3>
+                  <h3>Featured project milestones</h3>
                   <ul>
-                    {milestones.map((project) => <li key={project.slug}><Link className="text-link" href={`/portfolio/${project.slug}`}>{project.title} <span aria-hidden>↗</span></Link></li>)}
+                    {milestones.map((project) => (
+                      <li key={project.slug}>
+                        <Link className="text-link" href={`/portfolio/${project.slug}`}>
+                          {project.title} <span aria-hidden>↗</span>
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </li>

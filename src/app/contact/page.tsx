@@ -5,8 +5,9 @@ import { getHomeContent } from "@/lib/content";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Start a Project with Zain Saeed",
-  description: "Contact Zain Saeed about Android, Flutter, or full-stack web development. Share your project here, or reach out directly by email, WhatsApp, or LinkedIn.",
+  title: "Contact Zain Saeed | Discuss Your Android or Mobile Project",
+  description:
+    "Need a Kotlin developer, Flutter engineer or support for an existing mobile and web product? Share your requirements, stack and timeline.",
   alternates: { canonical: "/contact" },
 };
 
@@ -20,11 +21,14 @@ export default async function ContactPage() {
         phone={content?.contact?.phone || "+92-304-9057852"}
         location={content?.contact?.location || "Lahore, Pakistan"}
         whatsapp={content?.settings?.whatsappE164 || content?.contact?.phone || "+92-304-9057852"}
-        social={content?.social?.length ? content.social : [
-          { name: "GitHub", url: "https://github.com/zainsaeed111" },
-          { name: "LinkedIn", url: "https://www.linkedin.com/in/zainsaeeddeveloper/" },
-          { name: "Instagram", url: "https://www.instagram.com/zain__world" },
-        ]}
+        social={
+          content?.social?.length
+            ? content.social
+            : [
+                { name: "GitHub", url: "https://github.com/zainsaeed111" },
+                { name: "LinkedIn", url: "https://www.linkedin.com/in/zainsaeeddeveloper" },
+              ]
+        }
       />
     </main>
   );

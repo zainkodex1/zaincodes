@@ -16,8 +16,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const hasFilter = Boolean(group || type);
   // Filtered gallery URLs are shareable UX; keep a single indexable /projects canonical.
   return {
-    title: "Mobile & Full-Stack Projects",
-    description: "Browse Client & Company and Freelance & Personal case studies by Web, Mobile, Full-Stack, AI, and more.",
+    title: "Android, Flutter & Web Projects | Zain Saeed",
+    description:
+      "Explore all nine mobile and web case studies from Zain Saeed across native Android, Flutter, React Native and SaaS platforms.",
     alternates: { canonical: "/projects" },
     robots: hasFilter ? { index: false, follow: true } : { index: true, follow: true },
   };
