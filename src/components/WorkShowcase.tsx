@@ -203,7 +203,7 @@ export function WorkShowcase({
             All projects <span aria-hidden>↗</span>
           </Link>
         </div>
-        {groups.map((group, groupIndex) => (
+        {groups.map((group) => (
           <section className="work-group" key={group.id} aria-labelledby={`work-group-${group.id}`}>
             <div className="work-group-heading">
               <h3 id={`work-group-${group.id}`}>{group.label}</h3>
@@ -211,16 +211,12 @@ export function WorkShowcase({
             </div>
             <ol className="work-index">
               {group.projects.map((project, index) => {
-                const lead = groupIndex === 0 && index === 0;
                 const href = `/portfolio/${project.slug}`;
                 const editorial = projectEditorial(project.slug);
                 const { media, canSlide } = resolveHomeProjectShowcase(project);
                 return (
                   <li key={project.slug}>
-                    <Reveal
-                      className={lead ? "work-index-row work-index-lead" : "work-index-row"}
-                      delay={Math.min(index * 0.05, 0.15)}
-                    >
+                    <Reveal className="work-index-row" delay={Math.min(index * 0.05, 0.15)}>
                       <span className="work-index-number" aria-hidden>
                         {String(index + 1).padStart(2, "0")}
                       </span>
@@ -238,11 +234,6 @@ export function WorkShowcase({
                           </Link>
                         </h4>
                         {project.description ? <p className="work-summary">{project.description}</p> : null}
-                        {lead ? (
-                          <Link className="text-link work-lead-link" href={`/portfolio/${project.slug}`}>
-                            View case study <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
-                          </Link>
-                        ) : null}
                         <ProjectLinks project={project} includeSource={false} />
                       </div>
                       {canSlide ? (
