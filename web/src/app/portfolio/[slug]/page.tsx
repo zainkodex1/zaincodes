@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectExternalLink } from "@/components/ProjectExternalLink";
 import { ProjectGallery } from "@/components/ProjectGallery";
+import { ProjectOrganizations } from "@/components/ProjectOrganizations";
 import { TechIcon } from "@/components/brand/TechIcon";
 import { arrangeProjectMedia, projectAppStoreLine, projectEditorial } from "@/lib/project-editorial";
 import { getService } from "@/lib/services-content";
@@ -118,16 +119,24 @@ export default async function ProjectDetailPage({
             <p className="eyebrow">{categoryMetaLabel(project.category, project.workContext)}</p>
             <h1>{project.title}</h1>
             {project.description ? <p className="case-summary">{project.description}</p> : null}
-            {editorial ? (
+            {editorial || project.organizations?.length ? (
               <dl className="case-facts">
                 <div>
                   <dt className="mono-label">Organization</dt>
-                  <dd>{editorial.organization || "Kodex Technologies"}</dd>
+                  <dd>
+                    <ProjectOrganizations
+                      organizations={project.organizations}
+                      fallbackName={editorial?.organization || "Kodex Technologies"}
+                      className="case-org-links"
+                    />
+                  </dd>
                 </div>
-                <div>
-                  <dt className="mono-label">{editorial.role}</dt>
-                  <dd>{editorial.outcome}</dd>
-                </div>
+                {editorial ? (
+                  <div>
+                    <dt className="mono-label">{editorial.role}</dt>
+                    <dd>{editorial.outcome}</dd>
+                  </div>
+                ) : null}
               </dl>
             ) : null}
             <div className="case-actions">

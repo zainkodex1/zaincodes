@@ -41,6 +41,7 @@ export default async function HomePage() {
       : await Promise.all([listPublishedProjects().catch(() => []), listPublishedServices().catch(() => [])]);
   const hero = content.hero;
   const about = content.about;
+  const showSliderControls = Number(content.settings?.showSliderControls ?? 0) === 1;
   const featuredWork = selectFeaturedWork(projects);
   const linkedin =
     content.social.find(
@@ -77,7 +78,7 @@ export default async function HomePage() {
         projectCount={projects.length}
       />
 
-      <WorkShowcase groups={featuredWork} />
+      <WorkShowcase groups={featuredWork} showSliderControls={showSliderControls} />
       <ServicesShowcase
         services={services.map((s) => ({
           slug: s.slug,

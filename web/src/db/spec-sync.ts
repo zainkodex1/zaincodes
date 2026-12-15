@@ -65,7 +65,7 @@ const APPROVED_PROJECTS = [
     category: "mobile-app-development",
     typeSlugs: ["mobile-app-development"],
     isFeatured: 1,
-    sortOrder: 0,
+    sortOrder: 1,
     description:
       "An education application supporting digital learning and institutional workflows. I contributed to secure video playback, signed-URL content delivery, FLAG_SECURE screen capture protection and offline downloads. The app has a reported 10K+ Google Play downloads.",
     longDescription:
@@ -92,7 +92,7 @@ const APPROVED_PROJECTS = [
     category: "full-stack-development",
     typeSlugs: ["full-stack-development", "mobile-app-development", "web-development"],
     isFeatured: 1,
-    sortOrder: 1,
+    sortOrder: 3,
     description:
       "A multi-role property services platform covering mobile and web workflows. I contributed to application features across Flutter, React and Cloudflare.",
     longDescription:
@@ -141,7 +141,7 @@ const APPROVED_PROJECTS = [
     category: "mobile-app-development",
     typeSlugs: ["mobile-app-development"],
     isFeatured: 1,
-    sortOrder: 3,
+    sortOrder: 4,
     description:
       "An iOS childcare marketplace built with Flutter. I contributed to marketplace workflows, state management and Stripe payment integration using GetX and MVVM.",
     longDescription:
@@ -165,12 +165,15 @@ const APPROVED_PROJECTS = [
     category: "full-stack-development",
     typeSlugs: ["full-stack-development", "mobile-app-development"],
     isFeatured: 1,
-    sortOrder: 4,
-    coverUrl: "/projects/beep/customer-home.png",
-    thumbnailUrl: "/projects/beep/beep-ride-cover.png",
+    sortOrder: 0,
+    coverUrl: "/projects/beep/cover-3screens.webp",
+    thumbnailUrl: "/projects/beep/cover-3screens.webp",
     showcaseMode: "slideshow",
+    showcaseImageOrder: ["/projects/beep/cover-3screens.webp", "/projects/beep/beep-ride-cover.png"],
     screenshots: [
-      { url: "/projects/beep/customer-home.png", alt: "Beep customer home screen", isCover: true },
+      { url: "/projects/beep/cover-3screens.webp", alt: "Beep mobile app 3-screen studio showcase", isCover: true },
+      { url: "/projects/beep/beep-ride-cover.png", alt: "Beep Ride booking to arrival flow", isCover: false },
+      { url: "/projects/beep/customer-home.png", alt: "Beep customer home screen", isCover: false },
       { url: "/projects/beep/customer-options.png", alt: "Beep ride and delivery options", isCover: false },
       { url: "/projects/beep/customer-receipt.png", alt: "Beep trip receipt screen", isCover: false },
       { url: "/projects/beep/customer-food.png", alt: "Beep food delivery browse screen", isCover: false },
@@ -408,10 +411,15 @@ export async function applySpecMigration(client: SpecMigrator) {
     }
   }
 
+  // Keep public slider controls disabled by default (admin can enable from Site Settings).
+  await client.exec("UPDATE site_settings SET show_slider_controls = 0");
+
   // Only keep the 9 approved projects published; preserve others as draft.
   await client.exec("UPDATE projects SET status = 'draft', is_featured = 0, updated_at = NOW()");
   const typesRes = await client.query<{ id: number; slug: string }>("SELECT id, slug FROM project_types");
   const typeIdBySlug = new Map(typesRes.rows.map((r) => [r.slug, r.id]));
+
+  const defaultOrgs = JSON.stringify([{ name: "Kodex Technologies", url: "https://kodextech.com" }]);
 
   for (const p of APPROVED_PROJECTS) {
     const existing = await client.query<{ id: number }>("SELECT id FROM projects WHERE slug = $1 LIMIT 1", [p.slug]);
@@ -419,26 +427,29 @@ export async function applySpecMigration(client: SpecMigrator) {
       coverUrl?: string;
       thumbnailUrl?: string;
       showcaseMode?: string;
+      showcaseImageOrder?: string[];
       screenshots?: Array<{ url: string; alt: string; isCover: boolean }>;
     };
     const showcaseMode = item.showcaseMode || (p.slug === "foxtinn-hotel-operations" ? "slideshow" : "static");
     const interval = p.slug === "foxtinn-hotel-operations" ? 5000 : 4200;
     const coverUrl = item.coverUrl ?? null;
     const thumbnailUrl = item.thumbnailUrl ?? null;
+    const showcaseOrderJson = JSON.stringify(item.showcaseImageOrder || []);
     let projectId: number;
     if (existing.rows.length) {
       projectId = existing.rows[0].id;
       await client.query(
-        `UPDATE projects SET title = $1, category = $2, work_context = 'organization', needs_group_review = 0,
-         description = $3, long_description = $4, problem = $5, solution = $6, architecture = $7,
-         technologies = $8::jsonb, features = $9::jsonb, highlights = $10::jsonb,
-         cover_url = $11, thumbnail_url = $12, showcase_mode = $13, showcase_autoplay = 1,
-         slideshow_interval_ms = $14, showcase_image_order = '[]'::jsonb, is_featured = $15,
-         play_store_link = $16, live_link = $17, github_link = NULL, status = 'published', sort_order = $18, updated_at = NOW()
-         WHERE id = $19`,
+        `UPDATE projects SET title = $1, category = $2, work_context = 'organization', organizations = $3::jsonb, needs_group_review = 0,
+         description = $4, long_description = $5, problem = $6, solution = $7, architecture = $8,
+         technologies = $9::jsonb, features = $10::jsonb, highlights = $11::jsonb,
+         cover_url = $12, thumbnail_url = $13, showcase_mode = $14, showcase_autoplay = 1,
+         slideshow_interval_ms = $15, showcase_image_order = $16::jsonb, is_featured = $17,
+         play_store_link = $18, live_link = $19, github_link = NULL, status = 'published', sort_order = $20, updated_at = NOW()
+         WHERE id = $21`,
         [
           p.title,
           p.category,
+          defaultOrgs,
           p.description,
           p.longDescription,
           p.problem,
@@ -451,6 +462,7 @@ export async function applySpecMigration(client: SpecMigrator) {
           thumbnailUrl,
           showcaseMode,
           interval,
+          showcaseOrderJson,
           p.isFeatured,
           p.playStoreLink,
           p.liveLink,
@@ -460,16 +472,17 @@ export async function applySpecMigration(client: SpecMigrator) {
       );
     } else {
       const ins = await client.query<{ id: number }>(
-        `INSERT INTO projects (slug, title, category, work_context, needs_group_review, description, long_description,
+        `INSERT INTO projects (slug, title, category, work_context, organizations, needs_group_review, description, long_description,
          problem, solution, architecture, technologies, features, highlights, cover_url, thumbnail_url, showcase_mode,
          showcase_autoplay, slideshow_interval_ms, showcase_image_order, is_featured, play_store_link, live_link, github_link,
          status, sort_order)
-         VALUES ($1, $2, $3, 'organization', 0, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb, $11::jsonb, $12, $13, $14,
-         1, $15, '[]'::jsonb, $16, $17, $18, NULL, 'published', $19) RETURNING id`,
+         VALUES ($1, $2, $3, 'organization', $4::jsonb, 0, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12::jsonb, $13, $14, $15,
+         1, $16, $17::jsonb, $18, $19, $20, NULL, 'published', $21) RETURNING id`,
         [
           p.slug,
           p.title,
           p.category,
+          defaultOrgs,
           p.description,
           p.longDescription,
           p.problem,
@@ -482,6 +495,7 @@ export async function applySpecMigration(client: SpecMigrator) {
           thumbnailUrl,
           showcaseMode,
           interval,
+          showcaseOrderJson,
           p.isFeatured,
           p.playStoreLink,
           p.liveLink,

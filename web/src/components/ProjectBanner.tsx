@@ -19,6 +19,7 @@ import {
 type Props = ShowcaseProject & {
   coverAlt?: string;
   caseStudyHref?: string;
+  showControls?: boolean;
   size?: "sm" | "md" | "lg";
   interactive?: boolean;
   className?: string;
@@ -31,6 +32,7 @@ export function ProjectBanner({
   coverUrl,
   coverAlt,
   caseStudyHref,
+  showControls = false,
   thumbnailUrl,
   videoUrl,
   videoPosterUrl,
@@ -224,7 +226,8 @@ export function ProjectBanner({
               src={activeOk}
               alt={activeAlt || `${title} banner`}
               className={`pbanner-img ${showScroll ? "pbanner-scroll-img" : ""}`}
-              loading="lazy"
+              loading="eager"
+              decoding="async"
               onError={() => setBroken((b) => ({ ...b, [activeOk]: true }))}
             />
           ) : (
@@ -233,7 +236,7 @@ export function ProjectBanner({
           {caseStudyHref ? <Link href={caseStudyHref} className="pbanner-case-link" aria-label={`View ${title} case study`} /> : null}
         </div>
 
-        {interactive && multi && caseStudyHref ? (
+        {showControls && interactive && multi && caseStudyHref ? (
           <div className="pbanner-controls" role="group" aria-label={`${title} covers`}>
             {autoplay && !reduceMotion ? (
               <button type="button" aria-pressed={!rotationPaused}

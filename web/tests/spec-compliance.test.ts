@@ -34,7 +34,7 @@ describe("SEO & specification compliance", () => {
     }
   });
 
-  it("preserves all nine spec projects plus Beep and orders featured work with Campus Insight first", () => {
+  it("preserves all nine spec projects plus Beep and orders featured work with Beep, Campus Insight, FoxtInn first", () => {
     const slugs = [
       "flutter-web-ecommerce",
       "baby-sos-childcare",
@@ -50,11 +50,11 @@ describe("SEO & specification compliance", () => {
     const ordered = orderGallery(slugs.map((slug) => ({ slug })));
     expect(ordered).toHaveLength(10);
     expect(ordered.map((p) => p.slug)).toEqual([
-      "campus-insight-ii-skans",
-      "foxtserve",
-      "foxtinn-hotel-operations",
-      "baby-sos-childcare",
       "beep",
+      "campus-insight-ii-skans",
+      "foxtinn-hotel-operations",
+      "foxtserve",
+      "baby-sos-childcare",
       "rabbet-paylink-fintech",
       "parrotpal-ai-calorie-tracker",
       "forsa-multivendor-ecommerce",
@@ -67,22 +67,22 @@ describe("SEO & specification compliance", () => {
         slug,
         workContext: "organization",
         isFeatured: [
-          "campus-insight-ii-skans",
-          "foxtserve",
-          "foxtinn-hotel-operations",
-          "baby-sos-childcare",
           "beep",
+          "campus-insight-ii-skans",
+          "foxtinn-hotel-operations",
+          "foxtserve",
+          "baby-sos-childcare",
         ].includes(slug)
           ? 1
           : 0,
       })),
     );
     expect(featured[0]?.projects.map((p) => p.slug)).toEqual([
-      "campus-insight-ii-skans",
-      "foxtserve",
-      "foxtinn-hotel-operations",
-      "baby-sos-childcare",
       "beep",
+      "campus-insight-ii-skans",
+      "foxtinn-hotel-operations",
+      "foxtserve",
+      "baby-sos-childcare",
     ]);
 
     for (const slug of slugs) {

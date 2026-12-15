@@ -6,15 +6,22 @@
   aspect-ratio: 16 / 10;
   border-radius: var(--radius-media);
   overflow: clip;
-  background: var(--neutral-9);
+  background: var(--bg-soft);
 }
 .project-cover :is(.pbanner, .pbanner-stage),
 :is(.pg-card, .pg-media, .case-hero-media) .project-cover .pbanner-stage {
+  position: relative;
   width: 100%;
-  height: 100%;
+  height: auto;
   max-height: none;
   aspect-ratio: 16 / 10;
   border-radius: 0;
+}
+.pbanner-stage > .pbanner-img:not(.pbanner-scroll-img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .project-cover-with-controls {
@@ -24,7 +31,7 @@
 }
 .project-cover-with-controls .pbanner { aspect-ratio: auto; height: auto; }
 .project-cover-with-controls .pbanner-stage,
-.pg-media .project-cover-with-controls .pbanner-stage { height: auto; border-radius: var(--radius-media); }
+.pg-media .project-cover-with-controls .pbanner-stage { border-radius: var(--radius-media); }
 .pbanner-case-link { position: absolute; inset: 0; }
 .pbanner-case-link:focus-visible { outline-offset: -4px; }
 .pbanner-controls {
@@ -50,7 +57,7 @@
 .pbanner-controls button[aria-pressed="true"] span { color: var(--signal-6); }
 @media (prefers-reduced-motion: no-preference) {
   .project-cover-with-controls .pbanner-img { animation: project-cover-in 220ms ease-out; }
-  @keyframes project-cover-in { from { opacity: 0.65; translate: 12px 0; } }
+  @keyframes project-cover-in { from { opacity: 0.72; } }
 }
 
 .project-thumbnail {

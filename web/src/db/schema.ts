@@ -45,6 +45,7 @@ export const siteSettings = pgTable("site_settings", {
   footerBlurb: text("footer_blurb"),
   resumeLink: text("resume_link"),
   logoUrl: text("logo_url"),
+  showSliderControls: integer("show_slider_controls").notNull().default(0),
   blogMonetizationEnabled: integer("blog_monetization_enabled").notNull().default(0),
   adsenseClientId: text("adsense_client_id"),
   affiliateDisclosure: text("affiliate_disclosure"),
@@ -176,6 +177,8 @@ export const projects = pgTable(
     category: text("category").notNull(),
     /** client = company/client work; personal = personal & freelance (always fixed). */
     workContext: text("work_context").notNull().default("client"),
+    /** Optional organization credits (name + optional website URL). */
+    organizations: jsonb("organizations").$type<Array<{ name: string; url?: string | null }>>().default([]).notNull(),
     /** Optional glyph id for custom/preset disciplines (web, ios, spark, …). */
     categoryIcon: text("category_icon"),
     description: text("description"),
