@@ -44,11 +44,12 @@
     "jsdom": "^29.1.1",
     "lucide-react": "^1.89.0",
     "motion": "^14.10.1",
-    "next": "^16.4.5",
+    "next": "^16.5.2",
     "postgres": "^4.1.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "simple-icons": "^16.36.0",
+    "zaincodes": "file:..",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -67,7 +68,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^3.2.4",
+    "vitest": "^3.2.6",
     "wrangler": "^4.158.0"
   }
 }
