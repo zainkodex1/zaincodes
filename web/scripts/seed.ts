@@ -176,7 +176,7 @@ async function main() {
     theme: data.siteTheme || "dark",
     whatsappE164: data.contactData.phone?.replace(/[^\d+]/g, "") || null,
     footerBlurb:
-      "Mobile Application Developer specializing in Native Android (Kotlin) and Flutter apps. Available remotely worldwide.",
+      "Software Engineer building mobile apps (Flutter & Android Kotlin), web admin backends, and micro-SaaS products. Available remotely worldwide.",
     resumeLink: data.resumeLink || "",
     updatedAt: new Date(),
   };

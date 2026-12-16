@@ -1,15 +1,17 @@
+import { Reveal } from "@/components/motion/Reveal";
+
 const practices = [
   [
-    "Focused feature ownership",
-    "I work across Android, Flutter, React Native and web clients, integrating REST APIs, offline storage and payment flows with clear architecture.",
+    "Mobile apps (Flutter & Android Kotlin)",
+    "I build cross-platform products with Flutter and native Android apps with Kotlin—covering Media3 video playback, offline storage, push notifications, and reliable Play Store releases.",
   ],
   [
-    "Clear remote collaboration",
-    "Working remotely with international teams, I break requirements into focused milestones and share written updates on progress and technical trade-offs.",
+    "Full-stack, micro-SaaS & admin backends",
+    "From Next.js interfaces and PostgreSQL schemas to REST APIs, custom admin dashboards, and AI-enabled micro-SaaS workflows, I take products from architecture to cloud deployment.",
   ],
   [
-    "Manual code review before release",
-    "I use AI-assisted development tools alongside manual code review, GitHub Actions CI checks and careful device verification before shipping.",
+    "Code review & remote engineering velocity",
+    "I pair modern AI-assisted development workflows with strict manual code review, automated tests, and GitHub Actions CI—delivering predictable milestones for remote teams worldwide.",
   ],
 ];
 
@@ -23,11 +25,13 @@ export function HowIWork() {
         </div>
         <div className="practice-notes">
           {practices.map(([title, copy], index) => (
-            <article key={title}>
-              <span className="practice-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
+            <Reveal key={title} className="practice-item" delay={Math.min(index * 0.06, 0.18)} y={14}>
+              <article>
+                <span className="practice-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>

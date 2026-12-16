@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ServiceIcon } from "@/components/brand/ServiceIcon";
+import { Reveal } from "@/components/motion/Reveal";
 import { getService, SERVICE_ORDER } from "@/lib/services-content";
 
 type ServiceItem = {
@@ -28,11 +29,13 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
             const href = item?.href?.trim() || `/services/${slug}`;
             return (
               <li key={slug}>
-                <Link href={href}>
-                  <span className="service-index-marker"><span className="mono-label service-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span><ServiceIcon slug={slug} /></span>
-                  <div><h3>{title}</h3><p>{item?.summary || service?.summary}</p></div>
-                  <ArrowUpRight size={20} strokeWidth={1.8} aria-hidden className="service-index-arrow" />
-                </Link>
+                <Reveal delay={Math.min(index * 0.05, 0.2)} y={12}>
+                  <Link href={href}>
+                    <span className="service-index-marker"><span className="mono-label service-index-number" aria-hidden>{String(index + 1).padStart(2, "0")}</span><ServiceIcon slug={slug} /></span>
+                    <div><h3>{title}</h3><p>{item?.summary || service?.summary}</p></div>
+                    <ArrowUpRight size={20} strokeWidth={1.8} aria-hidden className="service-index-arrow" />
+                  </Link>
+                </Reveal>
               </li>
             );
           })}

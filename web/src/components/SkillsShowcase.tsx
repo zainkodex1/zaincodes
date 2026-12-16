@@ -1,4 +1,5 @@
 import { TechIcon } from "@/components/brand/TechIcon";
+import { Reveal } from "@/components/motion/Reveal";
 
 type Category = { id: number; title: string; skills: Array<{ id: number; name: string }> };
 
@@ -65,18 +66,20 @@ export function SkillsShowcase({ categories }: { categories: Category[] }) {
           <h2 id="stack-title">Verified technical stack</h2>
         </div>
         <div className="stack-groups">
-          {stack.map(({ name, tools }) => (
-            <section key={name} className="stack-group">
-              <h3>{name}</h3>
-              <ul>
-                {tools.map((tool) => (
-                  <li key={tool} className="tool-chip">
-                    <TechIcon name={tool} size={20} />
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {stack.map(({ name, tools }, index) => (
+            <Reveal key={name} delay={Math.min(index * 0.05, 0.2)} y={14}>
+              <section className="stack-group">
+                <h3>{name}</h3>
+                <ul>
+                  {tools.map((tool) => (
+                    <li key={tool} className="tool-chip">
+                      <TechIcon name={tool} size={20} />
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
           ))}
         </div>
       </div>

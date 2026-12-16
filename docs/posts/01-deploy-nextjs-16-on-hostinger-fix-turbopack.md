@@ -11,7 +11,8 @@
 - **Excerpt:** `A production-tested guide to deploying Next.js 16 on Hostinger Node.js hosting—fixing the Turbopack globals.css panic, monorepo root errors, and env setup.`
 - **Author Name:** `Zain Saeed`
 - **Author Bio:** `Full-stack mobile and web engineer building Android (Kotlin), Flutter, and Next.js production systems at ZainCodes.`
-- **Featured Image Alt:** `Next.js 16 production build and Hostinger Node.js deployment workflow`
+- **Featured Image URL:** `/blog/nextjs-16-hostinger-cover.svg`
+- **Featured Image Alt:** `Next.js 16 Webpack build, Git subtree hostinger branch, and Hostinger Node.js 22 deployment diagram`
 - **Primary Keyword:** `deploy Next.js 16 on Hostinger`
 - **Secondary Keywords:** `Next.js 16 Turbopack error`, `Failed to write app endpoint /page`, `next build --webpack`, `Hostinger Node.js monorepo`
 
