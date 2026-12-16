@@ -13,6 +13,8 @@
     "lint": "eslint",
     "hostinger:zip": "node scripts/export-hostinger-zip.mjs",
     "hostinger:sync": "node scripts/sync-hostinger-branch.mjs",
+    "validate:blogs": "tsx scripts/validate-blog-posts.ts",
+    "sync:blogs": "tsx scripts/sync-blog-posts.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "backup:db": "tsx --env-file=.env.local scripts/backup-db.ts",
     "smoke": "node --env-file=.env.local scripts/smoke-api.mjs",

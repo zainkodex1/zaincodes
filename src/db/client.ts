@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as schema from "./schema";
 import { applySpecMigration } from "./spec-sync";
+import { syncRepoBlogPosts } from "./repo-blog-sync";
 
 const SCHEMA_VERSION = "phase18-initial-blog-and-hero-v16";
 
@@ -819,6 +820,9 @@ async function applySchema() {
     }
     await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", [SCHEMA_VERSION]);
   }
+  if (process.env.NODE_ENV !== "test" && !process.env.VITEST) {
+    await syncRepoBlogPosts(client, getWebRoot());
+  }
   globalForDb.appliedSchemaVersion = SCHEMA_VERSION;
 }
 
@@ -834,6 +838,12 @@ export async function ensureSchema({ resolveBindings = true } = {}) {
     throw err;
   });
   await globalForDb.schemaReady;
+}
+
+export async function syncRepoPostsNow(force = false) {
+  await ensureSchema();
+  const client = getMigrator();
+  return syncRepoBlogPosts(client, getWebRoot(), { force });
 }
 
 export type Db = ReturnType<typeof getDb>;

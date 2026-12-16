@@ -1,5 +1,3 @@
-import { seedInitialBlogPostIfEmpty } from "./initial-blog-seed";
-
 export type SpecMigrator = {
   exec: (sql: string) => Promise<void>;
   query: <T extends Record<string, unknown> = Record<string, unknown>>(
@@ -543,6 +541,4 @@ export async function applySpecMigration(client: SpecMigrator) {
       }
     }
   }
-
-  await seedInitialBlogPostIfEmpty(client);
 }
