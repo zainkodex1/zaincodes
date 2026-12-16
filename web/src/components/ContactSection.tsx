@@ -124,7 +124,7 @@ export function ContactSection({
             {location ? (
               <div className="contact-direct-link static">
                 <span>
-                  <MapPin size={16} strokeWidth={1.8} aria-hidden /> Based in
+                  <MapPin size={16} strokeWidth={1.8} aria-hidden /> Availability
                 </span>
                 <strong>{location}</strong>
               </div>

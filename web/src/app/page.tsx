@@ -101,7 +101,7 @@ export default async function HomePage() {
       <ContactSection
         email={content.contact?.email || "iamzainofficial4211@gmail.com"}
         phone={content.contact?.phone || "+92-304-9057852"}
-        location={content.contact?.location || "Lahore, Pakistan"}
+        location={content.contact?.location || "Available Remotely (Worldwide)"}
         whatsapp={content.settings?.whatsappE164 || content.contact?.phone || "+92-304-9057852"}
         social={
           content.social?.length
