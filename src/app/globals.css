@@ -1835,10 +1835,11 @@ select, textarea {
   transition: border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
 }
 :is(input, textarea)::placeholder { color: var(--faint); opacity: 1; }
+:is(input, select, textarea):focus,
 :is(input, select, textarea):focus-visible {
+  outline: none;
   border-color: var(--focus-outline);
   box-shadow: var(--focus-ring);
-  outline-offset: 1px;
 }
 .notice { padding: var(--space-2); border: var(--hairline); border-left: 3px solid var(--ok); color: var(--ok); }
 .notice.error { border-left-color: var(--danger); color: var(--danger); }

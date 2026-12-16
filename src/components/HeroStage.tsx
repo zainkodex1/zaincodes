@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { LahoreClock } from "@/components/TimeZoneHelper";
 
-const DEFAULT_BADGE = "Available for Remote Contracts & Freelance Projects";
+const DEFAULT_BADGE = "Available for Remote Contracts & Full-Time Roles";
 const DEFAULT_HEADLINE = "Software Engineer";
 const DEFAULT_GREETING = "Hi, I'm Zain Saeed";
-const DEFAULT_SPECIALIZATION = "Specializing in Native Android, Flutter & Web Applications";
+const DEFAULT_SPECIALIZATION =
+  "Mobile Apps (Flutter for Cross-Platform · Android Kotlin for Native) · Full-Stack & Micro-SaaS";
 const DEFAULT_SUBHEADLINE =
-  "I build and improve mobile applications and web platforms for startups and businesses. My core expertise is native Android development with Kotlin, supported by Flutter, React Native and modern web technologies. I bring over four years of professional experience to production applications, from secure media playback to business workflows.";
+  "I specialize in mobile application development—building cross-platform products with Flutter and native Android apps with Kotlin—backed by full-stack product engineering. With 4+ years of production experience, I ship micro-SaaS platforms, web admin backends, AI-enabled features, and scalable mobile & web apps remotely for international teams.";
 
 export function HeroStage({
   avatarUrl,
@@ -34,8 +35,11 @@ export function HeroStage({
   projectCount: number;
 }) {
   const rawPortrait = avatarUrl?.trim();
-  const portrait = !rawPortrait || rawPortrait === "/Profile.webp" ? "/profile-studio.jpg" : rawPortrait;
-  const customPortrait = portrait !== "/profile-studio.jpg";
+  const portrait =
+    !rawPortrait || rawPortrait === "/Profile.webp" || rawPortrait === "/profile-studio.jpg"
+      ? "/profile-hero.jpg"
+      : rawPortrait;
+  const customPortrait = portrait !== "/profile-hero.jpg";
   const badgeText = badge?.trim() || DEFAULT_BADGE;
   const heroGreeting = greeting?.trim() || DEFAULT_GREETING;
   const heroTitle = headline?.trim() || DEFAULT_HEADLINE;
@@ -67,30 +71,22 @@ export function HeroStage({
       </div>
 
       <figure className="hero-margin hero-portrait-orbit">
-        <div className="hero-art-stage">
-          <svg className="hero-art-ring" viewBox="0 0 400 400" aria-hidden="true">
-            <circle cx="200" cy="200" r="192" className="hero-ring-outer" />
-            <circle cx="200" cy="200" r="176" className="hero-ring-dashed" />
-            <path d="M200 4v18M200 378v18M4 200h18M378 200h18" className="hero-ring-ticks" />
-            <circle cx="64" cy="64" r="5" className="hero-ring-node" />
-            <circle cx="336" cy="336" r="4" className="hero-ring-node" />
-          </svg>
-          <div className="hero-portrait-sphere">
-            <Image
-              className="hero-photo"
-              src={portrait}
-              unoptimized={customPortrait}
-              alt="Zain Saeed — Software Engineer and Mobile Application Developer in Lahore, Pakistan"
-              fill
-              preload
-              sizes="(max-width: 639px) 78vw, (max-width: 1023px) 34vw, 360px"
-            />
-          </div>
+        <div className="hero-editorial-portrait">
+          <Image
+            className="hero-photo"
+            src={portrait}
+            unoptimized={customPortrait}
+            alt="Zain Saeed — Software Engineer specializing in Mobile Apps (Flutter and Android Kotlin) and Full-Stack Systems"
+            fill
+            preload
+            sizes="(max-width: 639px) 84vw, (max-width: 1023px) 36vw, 400px"
+          />
         </div>
+
         <figcaption className="hero-portrait-caption">
           <div>
             <strong>Zain Saeed</strong>
-            <span>Native Android, Flutter &amp; Web Applications</span>
+            <span>Mobile Apps (Flutter &amp; Kotlin) · Full-Stack</span>
           </div>
           <p className="mono-label">
             <LahoreClock />

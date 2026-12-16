@@ -1,3 +1,5 @@
+import { seedInitialBlogPostIfEmpty } from "./initial-blog-seed";
+
 export type SpecMigrator = {
   exec: (sql: string) => Promise<void>;
   query: <T extends Record<string, unknown> = Record<string, unknown>>(
@@ -318,30 +320,30 @@ const SKILL_GROUPS = [
 export async function applySpecMigration(client: SpecMigrator) {
   const heroTitle = "Software Engineer";
   const heroDesc =
-    "I build and improve mobile applications and web platforms for startups and businesses. My core expertise is native Android development with Kotlin, supported by Flutter, React Native and modern web technologies. I bring over four years of professional experience to production applications, from secure media playback to business workflows.";
+    "I specialize in mobile application development—building cross-platform products with Flutter and native Android apps with Kotlin—backed by full-stack product engineering. With 4+ years of production experience, I ship micro-SaaS platforms, web admin backends, AI-enabled features, and scalable mobile & web apps remotely for international teams.";
 
   const heroRows = await client.query<{ id: number }>("SELECT id FROM hero_content LIMIT 1");
   if (heroRows.rows.length) {
     await client.query(
       "UPDATE hero_content SET badge = $1, badge_enabled = 1, greeting = $2, title = $3, description = $4, avatar_url = $5, stat_apps = 10, stat_years = 4, stat_satisfaction = 0, updated_at = NOW() WHERE id = $6",
-      ["Available for Remote Contracts & Freelance Projects", "Hi, I'm Zain Saeed", heroTitle, heroDesc, "/profile-studio.jpg", heroRows.rows[0].id],
+      ["Available for Remote Contracts & Full-Time Roles", "Hi, I'm Zain Saeed", heroTitle, heroDesc, "/profile-hero.jpg", heroRows.rows[0].id],
     );
   } else {
     await client.query(
       "INSERT INTO hero_content (badge, badge_enabled, greeting, title, description, avatar_url, stat_apps, stat_years, stat_satisfaction) VALUES ($1, 1, $2, $3, $4, $5, 10, 4, 0)",
-      ["Available for Remote Contracts & Freelance Projects", "Hi, I'm Zain Saeed", heroTitle, heroDesc, "/profile-studio.jpg"],
+      ["Available for Remote Contracts & Full-Time Roles", "Hi, I'm Zain Saeed", heroTitle, heroDesc, "/profile-hero.jpg"],
     );
   }
 
   const aboutIntro =
-    "I am Zain Saeed, a Mobile Application Developer specializing in Native Android (Kotlin/Java) and Flutter, available remotely for international teams. Since September 2022, I have worked at Kodex Technologies as a Mobile Application Developer (Android & Flutter), shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.\n\nMy work focuses on reliable Android and Flutter products—covering secure video delivery (Media3/ExoPlayer), offline-first storage, REST APIs, payment workflows, and multi-role business apps. I am available remotely worldwide for full-time roles, contracts, and freelance projects.";
+    "I am Zain Saeed, a Software Engineer specializing in mobile application development (Flutter for cross-platform & Android Kotlin for native) alongside full-stack product engineering. Since September 2022, I have worked at Kodex Technologies shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.\n\nBeyond mobile clients, I build complete micro-SaaS products, web admin backends, REST APIs, payment workflows, and AI-powered product features. Every release is backed by manual architecture review and automated CI testing. Available remotely worldwide.";
   const aboutRows = await client.query<{ id: number }>("SELECT id FROM about_content LIMIT 1");
   if (aboutRows.rows.length) {
     await client.query(
       "UPDATE about_content SET subtitle = $1, intro_title = $2, intro_text = $3, location = $4, email = $5, phone = $6, company = $7, experience_summary = $8, education_summary = $9, updated_at = NOW() WHERE id = $10",
       [
-        "Specializing in Native Android (Kotlin) & Flutter Mobile Applications",
-        "Zain Saeed — Mobile Application Developer (Android & Flutter)",
+        "Mobile Apps (Flutter for Cross-Platform · Android Kotlin for Native) · Full-Stack & Micro-SaaS",
+        "Zain Saeed — Software Engineer (Mobile & Full-Stack)",
         aboutIntro,
         "Available Remotely (Worldwide)",
         "iamzainofficial4211@gmail.com",
@@ -370,12 +372,12 @@ export async function applySpecMigration(client: SpecMigrator) {
   await client.query(
     "INSERT INTO experience_entries (title, company, location, start_date, end_date, summary, sort_order) VALUES ($1, $2, $3, $4, $5, $6, 0)",
     [
-      "Mobile Application Developer (Android & Flutter)",
+      "Full-Stack & Mobile App Developer (Flutter · Android Kotlin)",
       "Kodex Technologies",
       "Remote · Worldwide",
       "Sep 2022",
       "Present",
-      "Contributing to production products across education, hospitality, fintech, healthcare and e-commerce.",
+      "Contributing to production mobile and full-stack web products across education, hospitality, fintech, healthcare, and e-commerce.",
     ],
   );
 
@@ -421,7 +423,9 @@ export async function applySpecMigration(client: SpecMigrator) {
   // Keep public slider controls disabled by default and sync updated footer blurb & remote availability.
   await client.query(
     "UPDATE site_settings SET show_slider_controls = 0, footer_blurb = $1, updated_at = NOW()",
-    ["Mobile Application Developer specializing in Native Android (Kotlin) and Flutter apps. Available remotely worldwide."],
+    [
+      "Software Engineer building mobile apps (Flutter & Android Kotlin), web admin backends, and micro-SaaS products. Available remotely worldwide.",
+    ],
   );
   await client.query(
     "UPDATE contact_content SET location = $1, updated_at = NOW()",
@@ -539,4 +543,6 @@ export async function applySpecMigration(client: SpecMigrator) {
       }
     }
   }
+
+  await seedInitialBlogPostIfEmpty(client);
 }

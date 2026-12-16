@@ -15,9 +15,9 @@ import { selectFeaturedWork } from "@/lib/project-editorial";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Zain Saeed | Android & Mobile App Developer" },
+  title: { absolute: "Zain Saeed | Software Engineer (Mobile & Full-Stack)" },
   description:
-    "Freelance Android, Flutter and web developer with 4+ years of experience. Explore published apps, SaaS projects and remote development services.",
+    "Software Engineer specializing in mobile apps (Flutter for cross-platform, Android Kotlin for native), web admin backends, and micro-SaaS products. Available remotely worldwide.",
   alternates: { canonical: "/" },
 };
 

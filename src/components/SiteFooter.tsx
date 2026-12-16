@@ -32,7 +32,7 @@ export function SiteFooter({ blurb, email, whatsapp, social = [], hasResume, has
           <BrandLogo size="sm" />
           <p>
             {blurb ||
-              "Mobile Application Developer specializing in Native Android (Kotlin) and Flutter apps. Available remotely worldwide."}
+              "Software Engineer building mobile apps (Flutter & Android Kotlin), web admin backends, and micro-SaaS products. Available remotely worldwide."}
           </p>
         </div>
         <nav aria-label="Footer navigation">

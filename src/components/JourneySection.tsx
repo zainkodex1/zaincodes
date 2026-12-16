@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/motion/Reveal";
 
 type Experience = {
   id: number;
@@ -122,7 +123,7 @@ export function JourneySection({
     key: `work-${entry.id}`,
     title:
       entry.title === "Mobile Application Developer" && entry.company?.includes("Kodex Technologies")
-        ? "Mobile Application Developer (Android & Flutter)"
+        ? "Full-Stack & Mobile App Developer (Flutter · Android Kotlin)"
         : entry.title,
     place: stripLocationFromCompany(entry.company, entry.location),
     dates: dateLine(entry)?.replace(/\s*\(\d+\+ Years\)/i, "") || "Sep 2022 – Present",
@@ -139,22 +140,28 @@ export function JourneySection({
       summary,
     };
   });
-  const records = [
-    ...(degrees.length
-      ? degrees
-      : [{ key: "degree", title: "BS Computer Science", place: "Superior University", dates: "2019 – 2023", summary: null }]),
-    ...(roles.length
-      ? roles
-      : [
-          {
-            key: "role",
-            title: "Mobile Application Developer (Android & Flutter)",
-            place: "Kodex Technologies",
-            dates: "Sep 2022 – Present",
-            summary: null,
-          },
-        ]),
-  ];
+  const roleRecords = roles.length
+    ? roles
+    : [
+        {
+          key: "role",
+          title: "Full-Stack & Mobile App Developer (Flutter · Android Kotlin)",
+          place: "Kodex Technologies",
+          dates: "Sep 2022 – Present",
+          summary: null,
+        },
+      ];
+  const degreeRecords = degrees.length
+    ? degrees
+    : [
+        {
+          key: "degree",
+          title: "BS Computer Science",
+          place: "Superior University",
+          dates: "2019 – 2023",
+          summary: null,
+        },
+      ];
   const projectNames = [
     "campus-insight-ii-skans",
     "foxtserve",
@@ -167,38 +174,58 @@ export function JourneySection({
     <section className="home-section experience-section" id="experience" aria-labelledby="experience-title">
       <div className="container">
         <div className="home-section-head">
-          <p className="mono-label">Timeline</p>
+          <p className="mono-label">Background</p>
           <h2 id="experience-title">Experience &amp; education</h2>
         </div>
-        <div>
-          <ol className="resume-timeline">
-            {records.map((record) => (
-              <li key={record.key}>
-                <p className="mono-label">{record.dates}</p>
-                <div>
-                  <h3>{record.title}</h3>
-                  {record.place && record.place !== record.title ? <p>{record.place}</p> : null}
-                  {record.summary ? <p>{record.summary}</p> : null}
-                </div>
-              </li>
-            ))}
-            {milestones.length ? (
-              <li className="resume-milestones">
-                <div>
-                  <h3>Featured project milestones</h3>
-                  <ul>
-                    {milestones.map((project) => (
-                      <li key={project.slug}>
-                        <Link className="text-link" href={`/portfolio/${project.slug}`}>
-                          {project.title} <span aria-hidden>↗</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ) : null}
-          </ol>
+
+        <div className="journey-split">
+          <Reveal className="journey-block" y={14}>
+            <p className="mono-label journey-group-label">Experience</p>
+            <ol className={`resume-timeline ${milestones.length ? "resume-timeline--two" : "resume-timeline--single"}`}>
+              {roleRecords.map((record) => (
+                <li key={record.key}>
+                  <p className="mono-label">{record.dates}</p>
+                  <div>
+                    <h3>{record.title}</h3>
+                    {record.place && record.place !== record.title ? <p>{record.place}</p> : null}
+                    {record.summary ? <p>{record.summary}</p> : null}
+                  </div>
+                </li>
+              ))}
+              {milestones.length ? (
+                <li className="resume-milestones">
+                  <div>
+                    <h3>Featured project milestones</h3>
+                    <ul>
+                      {milestones.map((project) => (
+                        <li key={project.slug}>
+                          <Link className="text-link" href={`/portfolio/${project.slug}`}>
+                            {project.title} <span aria-hidden>↗</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ) : null}
+            </ol>
+          </Reveal>
+
+          <Reveal className="journey-block" delay={0.08} y={14}>
+            <p className="mono-label journey-group-label">Education</p>
+            <ol className={`resume-timeline ${degreeRecords.length > 1 ? "resume-timeline--two" : "resume-timeline--single"}`}>
+              {degreeRecords.map((record) => (
+                <li key={record.key}>
+                  <p className="mono-label">{record.dates}</p>
+                  <div>
+                    <h3>{record.title}</h3>
+                    {record.place && record.place !== record.title ? <p>{record.place}</p> : null}
+                    {record.summary ? <p>{record.summary}</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -27,20 +27,20 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Zain Saeed | Android & Mobile App Developer",
+    default: "Zain Saeed | Software Engineer (Mobile & Full-Stack)",
     template: "%s | Zain Saeed",
   },
   description:
-    "Freelance Android, Flutter and web developer with 4+ years of experience. Explore published apps, SaaS projects and remote development services.",
+    "Software Engineer specializing in mobile apps (Flutter for cross-platform, Android Kotlin for native), web admin backends, and micro-SaaS products. Available remotely worldwide.",
   keywords: [
     "Zain Saeed",
     "ZainCodes",
-    "Freelance Android developer",
-    "hire Kotlin developer",
-    "Flutter developer",
-    "React Native Expo developer",
-    "React Next.js developer",
-    "Media3 ExoPlayer",
+    "Software Engineer",
+    "Flutter cross-platform developer",
+    "Android Kotlin native developer",
+    "Full-stack micro-SaaS developer",
+    "Next.js web admin backend",
+    "Remote mobile and full-stack engineer",
   ],
   robots: { index: true, follow: true },
   icons: {
@@ -124,9 +124,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 "@id": `${SITE_URL}/#person`,
                 name: "Zain Saeed",
                 url: SITE_URL,
-                jobTitle: "Mobile Application Developer",
+                jobTitle: "Software Engineer",
                 description:
-                  "Software engineer in Lahore, Pakistan specializing in native Android development with Kotlin, supported by Flutter, React Native, Expo, React and Next.js.",
+                  "Remote Software Engineer specializing in mobile apps (Flutter for cross-platform and Android Kotlin for native), full-stack web admin backends, and micro-SaaS products.",
                 knowsAbout: [
                   "Android",
                   "Kotlin",

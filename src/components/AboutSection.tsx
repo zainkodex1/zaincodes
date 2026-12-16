@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Reveal } from "@/components/motion/Reveal";
 
 const primaryBio =
-  "I am Zain Saeed, a Mobile Application Developer specializing in Native Android (Kotlin/Java) and Flutter, available remotely for international teams. Since September 2022, I have worked at Kodex Technologies as a Mobile Application Developer (Android & Flutter), shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.";
+  "I am Zain Saeed, a Software Engineer specializing in mobile application development (Flutter for cross-platform & Android Kotlin for native) alongside full-stack product engineering. Since September 2022, I have worked at Kodex Technologies shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.";
 
 const secondaryBio =
-  "My work focuses on reliable Android and Flutter products—covering secure video delivery (Media3/ExoPlayer), offline-first storage, REST APIs, payment workflows, and multi-role business apps. I am available remotely worldwide for full-time roles, contracts, and freelance projects.";
+  "Beyond mobile clients, I build complete micro-SaaS products, web admin backends, REST APIs, payment workflows, and AI-powered product features. Every release is backed by manual architecture review and automated CI testing. Available remotely worldwide.";
 
 export function AboutSection({
   introText,
@@ -27,9 +28,9 @@ export function AboutSection({
       <div className="container about-pull">
         <div className="home-section-head">
           <p className="mono-label">About</p>
-          <h2 id="about-title">Android &amp; Flutter mobile engineering</h2>
+          <h2 id="about-title">Mobile &amp; full-stack product engineering</h2>
         </div>
-        <div className="home-section-copy">
+        <Reveal className="home-section-copy" y={14}>
           <p className="about-pullquote">{paragraphs[0]}</p>
           {paragraphs.slice(1).map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -41,7 +42,7 @@ export function AboutSection({
             </div>
             <div>
               <dt className="mono-label">Role</dt>
-              <dd>Mobile Application Developer (Android &amp; Flutter) · {company?.split(",")[0] || "Kodex Technologies"}</dd>
+              <dd>Full-Stack &amp; Mobile App Developer (Flutter · Android Kotlin) · {company?.split(",")[0] || "Kodex Technologies"}</dd>
             </div>
             <div>
               <dt className="mono-label">Education</dt>
@@ -61,7 +62,7 @@ export function AboutSection({
               Discuss your project <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
             </Link>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -34,7 +34,7 @@ function ClockTime({ now, format }: { now: Date | null; format: Intl.DateTimeFor
 
 export function LahoreClock() {
   const now = useClock();
-  return <span>Lahore · <ClockTime now={now} format={lahoreTime} /> PKT</span>;
+  return <span>Remote · <ClockTime now={now} format={lahoreTime} /> PKT (UTC+5)</span>;
 }
 
 export function TimeZoneHelper() {
@@ -53,7 +53,7 @@ export function TimeZoneHelper() {
       </select>
       <dl className="mono-label">
         <div><dt>{city}</dt><dd><ClockTime now={now} format={cityTime} /></dd></div>
-        <div><dt>Lahore</dt><dd><ClockTime now={now} format={lahoreTime} /> PKT</dd></div>
+        <div><dt>Your Team Time (PKT)</dt><dd><ClockTime now={now} format={lahoreTime} /> UTC+5</dd></div>
       </dl>
     </div>
   );

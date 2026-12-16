@@ -10,9 +10,9 @@ import { SITE_URL } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "About Zain Saeed | Android & Mobile App Developer",
+  title: "About Zain Saeed | Software Engineer (Mobile & Full-Stack)",
   description:
-    "Zain Saeed is a software engineer in Lahore, Pakistan specializing in native Android (Kotlin), Flutter, React Native and web applications at Kodex Technologies since September 2022.",
+    "Zain Saeed is a Software Engineer specializing in mobile apps (Flutter for cross-platform, Android Kotlin for native), full-stack web admin backends, and micro-SaaS products.",
   alternates: { canonical: "/about" },
 };
 
@@ -40,17 +40,17 @@ export default async function AboutPage() {
         <div className="container story-layout">
           <div className="page-intro">
             <p className="eyebrow">About</p>
-            <h1>Zain Saeed — Software Engineer &amp; Mobile Application Developer</h1>
+            <h1>Zain Saeed — Software Engineer (Mobile &amp; Full-Stack)</h1>
             <p>
-              I am Zain Saeed, a Mobile Application Developer specializing in Native Android (Kotlin/Java) and Flutter,
-              available remotely for international teams. Since September 2022, I have worked at Kodex Technologies as a
-              Mobile Application Developer (Android &amp; Flutter), shipping production apps across education,
-              hospitality, fintech, healthcare, and e-commerce.
+              I am Zain Saeed, a Software Engineer specializing in mobile application development (Flutter for
+              cross-platform &amp; Android Kotlin for native) alongside full-stack product engineering. Since September
+              2022, I have worked at Kodex Technologies shipping production apps across education, hospitality, fintech,
+              healthcare, and e-commerce.
             </p>
             <p>
-              My work focuses on reliable Android and Flutter products—covering secure video delivery
-              (Media3/ExoPlayer), offline-first storage, REST APIs, payment workflows, and multi-role business apps. I
-              am available remotely worldwide for full-time roles, contracts, and freelance projects.
+              Beyond mobile clients, I build complete micro-SaaS products, web admin backends, REST APIs, payment
+              workflows, and AI-powered product features. Every release is backed by manual architecture review and
+              automated CI testing. Available remotely worldwide.
             </p>
             <div className="page-actions">
               <Link className="btn" href="/contact">
@@ -66,8 +66,10 @@ export default async function AboutPage() {
             <img
               className="hero-photo"
               src={
-                !content?.hero?.avatarUrl || content.hero.avatarUrl === "/Profile.webp"
-                  ? "/profile-studio.jpg"
+                !content?.hero?.avatarUrl ||
+                content.hero.avatarUrl === "/Profile.webp" ||
+                content.hero.avatarUrl === "/profile-studio.jpg"
+                  ? "/profile-hero.jpg"
                   : content.hero.avatarUrl
               }
               alt="Zain Saeed — Software Engineer and Mobile Application Developer in Lahore, Pakistan"
@@ -82,7 +84,7 @@ export default async function AboutPage() {
               </div>
               <div>
                 <dt className="mono-label">Currently</dt>
-                <dd>Mobile Application Developer (Android &amp; Flutter) · Kodex Technologies</dd>
+                <dd>Full-Stack &amp; Mobile App Developer (Flutter · Android Kotlin) · Kodex Technologies</dd>
               </div>
               <div>
                 <dt className="mono-label">Tenure</dt>
