@@ -8,6 +8,7 @@ import {
   slugify,
 } from "@/lib/blog/sanitize";
 import { runBlogSeoChecklist } from "@/lib/blog/seo-check";
+import { formatAdsTxtLine, parseAdsenseClientId, splitArticleForMidSlot } from "@/lib/blog/monetization";
 
 describe("blog sanitize", () => {
   it("strips scripts and event handlers from pasted HTML", () => {
@@ -97,5 +98,27 @@ describe("blog publish visibility rules", () => {
     expect(statuses.draft.public).toBe(false);
     expect(statuses.published.public).toBe(true);
     expect(statuses.published.sitemap).toBe(true);
+  });
+});
+
+describe("blog monetization helpers", () => {
+  it("normalizes valid AdSense publisher IDs and rejects invalid values", () => {
+    expect(parseAdsenseClientId("ca-pub-1234567890123456")).toEqual({
+      clientId: "ca-pub-1234567890123456",
+      publisherId: "pub-1234567890123456",
+    });
+    expect(parseAdsenseClientId("pub-1234567890123456")?.clientId).toBe("ca-pub-1234567890123456");
+    expect(parseAdsenseClientId("invalid-id")).toBeNull();
+    expect(formatAdsTxtLine("ca-pub-1234567890123456")).toBe(
+      "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n",
+    );
+  });
+
+  it("splits long multi-heading HTML before the 3rd H2 for mid-article ads", () => {
+    const html = "<h2>One</h2><p>A</p><h2>Two</h2><p>B</p><h2>Three</h2><p>C</p><h2>Four</h2><p>D</p>";
+    const [before, after] = splitArticleForMidSlot(html);
+    expect(before).toContain("<h2>Two</h2>");
+    expect(before).not.toContain("<h2>Three</h2>");
+    expect(after).toContain("<h2>Three</h2>");
   });
 });

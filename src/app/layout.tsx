@@ -4,6 +4,7 @@ import Script from "next/script";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getHomeContent } from "@/lib/content";
 import { listPublishedPosts } from "@/lib/blog/queries";
+import { getMonetizationConfig } from "@/lib/blog/monetization";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -62,11 +63,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let whatsapp: string | null = null;
   let hasResume = false;
   let hasBlogPosts = false;
+  let adsenseClientId: string | null = null;
 
   try {
-    const [content, blogState] = await Promise.all([
+    const [content, blogState, monetization] = await Promise.all([
       getHomeContent(),
       listPublishedPosts({ limit: 1 }).catch(() => ({ total: 0 })),
+      getMonetizationConfig(),
     ]);
     footerBlurb = content.settings?.footerBlurb || null;
     email = content.contact?.email || null;
@@ -74,6 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     whatsapp = content.settings?.whatsappE164 || content.contact?.phone || null;
     hasResume = Boolean(content.resume);
     hasBlogPosts = blogState.total > 0;
+    adsenseClientId = monetization.enabled ? monetization.adsenseClientId : null;
   } catch {
     // DB may still be warming on first boot
   }
@@ -102,6 +106,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true});`}
             </Script>
           </>
+        ) : null}
+        {adsenseClientId ? (
+          <Script
+            id="adsense-script"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClientId)}`}
+            strategy="afterInteractive"
+            crossOrigin="anonymous"
+          />
         ) : null}
         <StructuredData
           data={{

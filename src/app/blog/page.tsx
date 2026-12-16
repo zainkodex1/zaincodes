@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { listBlogCategories, listPublishedPosts } from "@/lib/blog/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -38,9 +39,17 @@ export default async function BlogIndexPage({
   const featured = !sp.q && page === 1 ? posts[0] : null;
   const rest = featured ? posts.slice(1) : posts;
   const pages = Math.max(1, Math.ceil(total / limit));
+  const collectionLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "ZainCodes Blog — AI, Software Engineering & Modern Development",
+    url: `${SITE_URL}/blog`,
+    publisher: { "@id": `${SITE_URL}/#person` },
+  };
 
   return (
     <main className="section blog-index">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }} />
       <div className="container">
         <div className="blog-index-head">
           <div>

@@ -50,7 +50,11 @@ export function BlogSetupPanel() {
       setNotice(d.error?.message || "Could not save monetization settings");
       return;
     }
-    setNotice(enabled ? "Monetization enabled (ads stay off until you wire AdSense tags)." : "Monetization kept disabled.");
+    setNotice(
+      enabled
+        ? "Monetization enabled — AdSense script and /ads.txt active once a valid ca-pub ID is saved."
+        : "Monetization kept disabled.",
+    );
     load();
   }
 
@@ -76,8 +80,10 @@ export function BlogSetupPanel() {
     { label: "Analytics dashboard ready", ok: data.checklist.analyticsDashboard },
     {
       label: "Monetization",
-      ok: false,
-      detail: data.monetization.enabled ? "Enabled" : "Disabled by default (safe)",
+      ok: Boolean(data.monetization.enabled),
+      detail: data.monetization.enabled
+        ? "Enabled (AdSense + /ads.txt active)"
+        : "Disabled by default (safe)",
     },
   ];
 

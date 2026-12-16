@@ -10,10 +10,12 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
-  const coreRoutes = ["", "/projects", "/services", "/about", "/contact"].map((path) => ({
-    url: `${base}${path || "/"}`,
-    lastModified: new Date(),
-  }));
+  const coreRoutes = ["", "/projects", "/services", "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer"].map(
+    (path) => ({
+      url: `${base}${path || "/"}`,
+      lastModified: new Date(),
+    }),
+  );
 
   const serviceRoutes = SERVICE_PAGES.map((s) => ({
     url: `${base}/services/${s.slug}`,

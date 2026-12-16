@@ -91,7 +91,13 @@ export function SiteFooter({ blurb, email, whatsapp, social = [], hasResume, has
       </div>
       <div className="container footer-bottom mono-label">
         <span>© {new Date().getFullYear()} Zain Saeed</span>
-        <span>Android-first mobile &amp; web engineering.</span>
+        <span className="footer-legal-links">
+          <Link href="/privacy-policy">Privacy Policy</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/terms">Terms</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/disclaimer">Disclaimer</Link>
+        </span>
       </div>
     </footer>
   );
