@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 const primaryBio =
-  "I am Zain Saeed, a software engineer based in Lahore, Pakistan, specializing in native Android and mobile application development. Since September 2022, I have worked at Kodex Technologies as a Mobile Application Developer (Android & Flutter), contributing to products across education, hospitality, fintech, healthcare and e-commerce.";
+  "I am Zain Saeed, a Mobile Application Developer specializing in Native Android (Kotlin/Java) and Flutter, available remotely for international teams. Since September 2022, I have worked at Kodex Technologies as a Mobile Application Developer (Android & Flutter), shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.";
 
 const secondaryBio =
-  "My work includes secure video delivery, offline content, API integrations, payment workflows and multi-role business applications. I also work with React Native, Expo, React and Next.js. I use AI-assisted development tools with manual code review. I am available for remote contracts and freelance projects with international teams.";
+  "My work focuses on reliable Android and Flutter products—covering secure video delivery (Media3/ExoPlayer), offline-first storage, REST APIs, payment workflows, and multi-role business apps. I am available remotely worldwide for full-time roles, contracts, and freelance projects.";
 
 export function AboutSection({
   introText,
@@ -27,7 +27,7 @@ export function AboutSection({
       <div className="container about-pull">
         <div className="home-section-head">
           <p className="mono-label">About</p>
-          <h2 id="about-title">Android-first mobile &amp; web engineering</h2>
+          <h2 id="about-title">Android &amp; Flutter mobile engineering</h2>
         </div>
         <div className="home-section-copy">
           <p className="about-pullquote">{paragraphs[0]}</p>
@@ -36,8 +36,8 @@ export function AboutSection({
           ))}
           <dl className="about-facts">
             <div>
-              <dt className="mono-label">Based in</dt>
-              <dd>{location || "Lahore, Pakistan"}</dd>
+              <dt className="mono-label">Availability</dt>
+              <dd>{location || "Available Remotely (Worldwide)"}</dd>
             </div>
             <div>
               <dt className="mono-label">Role</dt>

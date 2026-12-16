@@ -42,16 +42,15 @@ export default async function AboutPage() {
             <p className="eyebrow">About</p>
             <h1>Zain Saeed — Software Engineer &amp; Mobile Application Developer</h1>
             <p>
-              I am Zain Saeed, a software engineer based in Lahore, Pakistan, specializing in native Android and mobile
-              application development. Since September 2022, I have worked at Kodex Technologies as a Mobile
-              Application Developer (Android &amp; Flutter), contributing to products across education, hospitality,
-              fintech, healthcare and e-commerce.
+              I am Zain Saeed, a Mobile Application Developer specializing in Native Android (Kotlin/Java) and Flutter,
+              available remotely for international teams. Since September 2022, I have worked at Kodex Technologies as a
+              Mobile Application Developer (Android &amp; Flutter), shipping production apps across education,
+              hospitality, fintech, healthcare, and e-commerce.
             </p>
             <p>
-              My work includes secure video delivery, offline content, API integrations, payment workflows and
-              multi-role business applications. I also work with React Native, Expo, React and Next.js. I use AI-assisted
-              development tools with manual code review. I am available for remote contracts and freelance projects with
-              international teams.
+              My work focuses on reliable Android and Flutter products—covering secure video delivery
+              (Media3/ExoPlayer), offline-first storage, REST APIs, payment workflows, and multi-role business apps. I
+              am available remotely worldwide for full-time roles, contracts, and freelance projects.
             </p>
             <div className="page-actions">
               <Link className="btn" href="/contact">
@@ -78,8 +77,8 @@ export default async function AboutPage() {
             />
             <dl className="story-facts">
               <div>
-                <dt className="mono-label">Based in</dt>
-                <dd>{content?.about?.location || "Lahore, Pakistan"}</dd>
+                <dt className="mono-label">Availability</dt>
+                <dd>{content?.about?.location || "Available Remotely (Worldwide)"}</dd>
               </div>
               <div>
                 <dt className="mono-label">Currently</dt>

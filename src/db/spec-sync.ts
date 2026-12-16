@@ -334,16 +334,16 @@ export async function applySpecMigration(client: SpecMigrator) {
   }
 
   const aboutIntro =
-    "I am Zain Saeed, a software engineer based in Lahore, Pakistan, specializing in native Android and mobile application development. Since September 2022, I have worked at Kodex Technologies as a Mobile Application Developer (Android & Flutter), contributing to products across education, hospitality, fintech, healthcare and e-commerce.\n\nMy work includes secure video delivery, offline content, API integrations, payment workflows and multi-role business applications. I also work with React Native, Expo, React and Next.js. I use AI-assisted development tools with manual code review. I am available for remote contracts and freelance projects with international teams.";
+    "I am Zain Saeed, a Mobile Application Developer specializing in Native Android (Kotlin/Java) and Flutter, available remotely for international teams. Since September 2022, I have worked at Kodex Technologies as a Mobile Application Developer (Android & Flutter), shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.\n\nMy work focuses on reliable Android and Flutter products—covering secure video delivery (Media3/ExoPlayer), offline-first storage, REST APIs, payment workflows, and multi-role business apps. I am available remotely worldwide for full-time roles, contracts, and freelance projects.";
   const aboutRows = await client.query<{ id: number }>("SELECT id FROM about_content LIMIT 1");
   if (aboutRows.rows.length) {
     await client.query(
       "UPDATE about_content SET subtitle = $1, intro_title = $2, intro_text = $3, location = $4, email = $5, phone = $6, company = $7, experience_summary = $8, education_summary = $9, updated_at = NOW() WHERE id = $10",
       [
-        "Specializing in Native Android, Flutter & Web Applications",
-        "Zain Saeed — Software Engineer & Mobile Application Developer",
+        "Specializing in Native Android (Kotlin) & Flutter Mobile Applications",
+        "Zain Saeed — Mobile Application Developer (Android & Flutter)",
         aboutIntro,
-        "Lahore, Pakistan",
+        "Available Remotely (Worldwide)",
         "iamzainofficial4211@gmail.com",
         "+92-304-9057852",
         "Kodex Technologies",
@@ -372,7 +372,7 @@ export async function applySpecMigration(client: SpecMigrator) {
     [
       "Mobile Application Developer (Android & Flutter)",
       "Kodex Technologies",
-      "Lahore, Pakistan",
+      "Remote · Worldwide",
       "Sep 2022",
       "Present",
       "Contributing to production products across education, hospitality, fintech, healthcare and e-commerce.",
@@ -418,8 +418,15 @@ export async function applySpecMigration(client: SpecMigrator) {
     }
   }
 
-  // Keep public slider controls disabled by default (admin can enable from Site Settings).
-  await client.exec("UPDATE site_settings SET show_slider_controls = 0");
+  // Keep public slider controls disabled by default and sync updated footer blurb & remote availability.
+  await client.query(
+    "UPDATE site_settings SET show_slider_controls = 0, footer_blurb = $1, updated_at = NOW()",
+    ["Mobile Application Developer specializing in Native Android (Kotlin) and Flutter apps. Available remotely worldwide."],
+  );
+  await client.query(
+    "UPDATE contact_content SET location = $1, updated_at = NOW()",
+    ["Available Remotely (Worldwide)"],
+  );
 
   // Only keep the 9 approved projects published; preserve others as draft.
   await client.exec("UPDATE projects SET status = 'draft', is_featured = 0, updated_at = NOW()");
